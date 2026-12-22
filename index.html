@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <title>ShopKu - Belanja Online Murah & Terpercaya</title>
   <style>
     :root {
@@ -20,13 +20,17 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 50px;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
     }
 
     /* Header / Navbar */
@@ -37,12 +41,14 @@
       top: 0;
       z-index: 100;
       box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      padding-top: env(safe-area-inset-top);
     }
 
     .container {
+      width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 0 12px;
     }
 
     .top-bar {
@@ -62,47 +68,55 @@
     .main-nav {
       display: flex;
       align-items: center;
-      gap: 20px;
-      padding: 12px 0 16px;
+      gap: 10px;
+      padding: 10px 0 12px;
     }
 
     .logo {
-      font-size: 26px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.5px;
       color: var(--white);
       text-decoration: none;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .search-box {
       flex: 1;
+      min-width: 0; /* Mencegah input meluap di layar HP kecil */
       display: flex;
       background: var(--white);
       border-radius: 4px;
-      padding: 4px;
+      padding: 3px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.15);
     }
 
     .search-box input {
       flex: 1;
+      min-width: 0;
+      width: 100%;
       border: none;
       outline: none;
-      padding: 8px 12px;
-      font-size: 14px;
+      padding: 6px 10px;
+      /* Font 16px mencegah iPhone auto-zoom saat mengetik */
+      font-size: 16px;
+      color: var(--text);
     }
 
     .search-box button {
       background: var(--primary);
       color: var(--white);
       border: none;
-      padding: 0 20px;
+      padding: 0 14px;
       border-radius: 3px;
       cursor: pointer;
       font-weight: 600;
+      font-size: 13px;
+      flex-shrink: 0;
     }
 
     .search-box button:hover {
@@ -114,27 +128,29 @@
       background: transparent;
       border: none;
       color: var(--white);
-      font-size: 24px;
+      font-size: 22px;
       cursor: pointer;
-      padding: 4px 10px;
+      padding: 4px 8px;
+      flex-shrink: 0;
     }
 
     .cart-badge {
       position: absolute;
       top: -2px;
-      right: 2px;
+      right: 0;
       background: var(--white);
       color: var(--primary);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: bold;
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 12px;
       border: 1px solid var(--primary);
+      line-height: 1;
     }
 
     /* Hero Banner */
     .banner-section {
-      margin-top: 20px;
+      margin-top: 12px;
       display: grid;
       grid-template-columns: 2fr 1fr;
       gap: 10px;
@@ -143,22 +159,23 @@
     .main-banner {
       background: linear-gradient(135deg, #ff5722, #ff9800);
       color: white;
-      border-radius: 4px;
-      padding: 36px;
+      border-radius: 6px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: 200px;
+      min-height: 160px;
     }
 
     .main-banner h1 {
-      font-size: 32px;
-      margin-bottom: 10px;
+      font-size: clamp(20px, 4vw, 32px);
+      margin-bottom: 8px;
+      line-height: 1.2;
     }
 
     .main-banner p {
-      font-size: 16px;
-      margin-bottom: 18px;
+      font-size: clamp(13px, 2vw, 16px);
+      margin-bottom: 14px;
       opacity: 0.95;
     }
 
@@ -166,11 +183,12 @@
       background: var(--white);
       color: var(--primary);
       border: none;
-      padding: 10px 20px;
+      padding: 8px 18px;
       font-weight: bold;
       border-radius: 4px;
       width: fit-content;
       cursor: pointer;
+      font-size: 13px;
     }
 
     .side-banners {
@@ -181,12 +199,22 @@
 
     .side-banner {
       flex: 1;
-      border-radius: 4px;
-      padding: 20px;
+      border-radius: 6px;
+      padding: 14px 16px;
       color: white;
       display: flex;
       flex-direction: column;
       justify-content: center;
+    }
+
+    .side-banner h3 {
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .side-banner p {
+      font-size: 12px;
+      opacity: 0.95;
     }
 
     .side-banner.voucher {
@@ -200,9 +228,9 @@
     /* Categories */
     .section-card {
       background: var(--white);
-      margin-top: 20px;
-      border-radius: 4px;
-      padding: 18px;
+      margin-top: 12px;
+      border-radius: 6px;
+      padding: 14px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
 
@@ -210,34 +238,44 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
 
     .section-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--primary);
       text-transform: uppercase;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .categories-grid {
       display: flex;
-      gap: 12px;
+      gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .categories-grid::-webkit-scrollbar {
+      display: none;
     }
 
     .cat-item {
-      min-width: 100px;
+      min-width: 78px;
+      flex-shrink: 0;
       text-align: center;
-      padding: 12px 8px;
+      padding: 10px 6px;
       border: 1px solid var(--border);
-      border-radius: 4px;
+      border-radius: 6px;
       cursor: pointer;
       transition: all 0.2s;
       background: var(--white);
@@ -250,47 +288,49 @@
     }
 
     .cat-icon {
-      font-size: 26px;
-      margin-bottom: 6px;
+      font-size: 22px;
+      margin-bottom: 4px;
     }
 
     .cat-name {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
     }
 
     /* Flash Sale Timer */
     .timer {
       display: flex;
-      gap: 4px;
-      font-size: 13px;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
     }
 
     .timer span {
       background: #222;
       color: #fff;
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 2px;
       font-weight: bold;
     }
 
-    /* Product Grid */
+    /* Product Grid - Laptop / Desktop default */
     .products-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
     }
 
     .product-card {
       background: var(--white);
-      border: 1px solid transparent;
-      border-radius: 4px;
+      border: 1px solid #f0f0f0;
+      border-radius: 6px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
       transition: transform 0.2s, border-color 0.2s;
       display: flex;
       flex-direction: column;
       position: relative;
+      min-width: 0;
     }
 
     .product-card:hover {
@@ -304,62 +344,62 @@
       right: 0;
       background: rgba(255, 212, 36, 0.95);
       color: var(--primary);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 4px 6px;
+      padding: 3px 5px;
       text-align: center;
+      border-bottom-left-radius: 4px;
+      line-height: 1.1;
     }
 
     .product-img {
       width: 100%;
-      height: 180px;
+      aspect-ratio: 1 / 1;
       background: #fafafa;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 64px;
+      font-size: clamp(40px, 8vw, 60px);
       border-bottom: 1px solid var(--border);
     }
 
     .product-info {
-      padding: 10px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
       flex: 1;
     }
 
     .product-title {
-      font-size: 13px;
-      line-height: 1.4;
-      height: 36px;
+      font-size: 12px;
+      line-height: 1.35;
+      height: 32px;
       overflow: hidden;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      word-break: break-word;
     }
 
     .product-price {
       color: var(--primary);
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .product-old-price {
-      font-size: 12px;
-      color: var(--muted);
-      text-decoration: line-through;
-      margin-right: 6px;
-      font-weight: normal;
+      margin-bottom: 4px;
     }
 
     .product-meta {
       display: flex;
-      justify-content: space-between;
-      font-size: 11px;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10px;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+
+    .product-old-price {
+      text-decoration: line-through;
     }
 
     .star {
@@ -371,11 +411,12 @@
       background: var(--primary);
       color: var(--white);
       border: none;
-      padding: 8px;
-      border-radius: 3px;
-      font-size: 13px;
+      padding: 8px 6px;
+      border-radius: 4px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      width: 100%;
     }
 
     .add-cart-btn:hover {
@@ -399,15 +440,16 @@
     .cart-drawer {
       background: var(--white);
       width: 100%;
-      max-width: 400px;
+      max-width: 380px;
       height: 100%;
+      height: 100dvh; /* Ukuran viewport akurat di iPhone/Android */
       display: flex;
       flex-direction: column;
       box-shadow: -2px 0 10px rgba(0,0,0,0.2);
     }
 
     .cart-header {
-      padding: 16px;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
       background: var(--primary);
       color: var(--white);
       display: flex;
@@ -419,19 +461,22 @@
       background: none;
       border: none;
       color: white;
-      font-size: 22px;
+      font-size: 26px;
+      line-height: 1;
       cursor: pointer;
+      padding: 0 4px;
     }
 
     .cart-items {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 14px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .cart-item {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       padding-bottom: 12px;
       margin-bottom: 12px;
       border-bottom: 1px solid var(--border);
@@ -439,9 +484,10 @@
     }
 
     .cart-item-img {
-      font-size: 32px;
-      width: 56px;
-      height: 56px;
+      font-size: 28px;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
       background: #fafafa;
       display: flex;
       align-items: center;
@@ -452,38 +498,43 @@
 
     .cart-item-details {
       flex: 1;
+      min-width: 0;
     }
 
     .cart-item-title {
       font-size: 13px;
       font-weight: 600;
       margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .cart-item-price {
       color: var(--primary);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
     }
 
     .qty-control {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       margin-top: 6px;
     }
 
     .qty-btn {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border: 1px solid var(--border);
       background: white;
       cursor: pointer;
-      border-radius: 2px;
+      border-radius: 4px;
+      font-weight: bold;
     }
 
     .cart-footer {
-      padding: 16px;
+      padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--border);
       background: #fafafa;
     }
@@ -491,7 +542,7 @@
     .cart-total {
       display: flex;
       justify-content: space-between;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       margin-bottom: 12px;
     }
@@ -504,45 +555,96 @@
       padding: 12px;
       font-size: 15px;
       font-weight: 700;
-      border-radius: 4px;
+      border-radius: 6px;
       cursor: pointer;
-    }
-
-    .checkout-btn:hover {
-      background: var(--primary-dark);
     }
 
     .empty-msg {
       text-align: center;
       color: var(--muted);
-      padding: 40px 20px;
+      padding: 40px 16px;
       grid-column: 1 / -1;
+      font-size: 14px;
     }
 
-    /* Toast Notification */
+    /* Toast */
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.85);
       color: white;
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: 20px;
-      font-size: 14px;
+      font-size: 13px;
       display: none;
       z-index: 300;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    @media (max-width: 768px) {
-      .banner-section {
-        grid-template-columns: 1fr;
+    /* Breakpoint Tablet (<= 992px) */
+    @media (max-width: 992px) {
+      .products-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
+    }
+
+    /* Breakpoint HP Android & iPhone (<= 640px) */
+    @media (max-width: 640px) {
       .top-bar {
         display: none;
       }
-      .main-banner h1 {
-        font-size: 24px;
+
+      .logo-text {
+        display: none; /* Hemat ruang di layar HP sempit agar search bar lega */
+      }
+
+      .banner-section {
+        grid-template-columns: 1fr;
+      }
+
+      .side-banners {
+        flex-direction: row;
+      }
+
+      .side-banner {
+        padding: 10px 12px;
+      }
+
+      .side-banner h3 {
+        font-size: 13px;
+      }
+
+      .side-banner p {
+        font-size: 11px;
+      }
+
+      .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .section-card {
+        padding: 10px;
+      }
+
+      .cart-drawer {
+        max-width: 100%;
+      }
+    }
+
+    /* Layar sangat kecil (iPhone SE / Android mini <= 360px) */
+    @media (max-width: 360px) {
+      .side-banners {
+        flex-direction: column;
+      }
+      .search-box button {
+        padding: 0 10px;
+        font-size: 12px;
       }
     }
   </style>
@@ -562,9 +664,12 @@
         </div>
       </div>
       <div class="main-nav">
-        <a href="#" class="logo" onclick="filterCategory('Semua')">🛍️ ShopKu</a>
+        <a href="#" class="logo" onclick="filterCategory('Semua')">
+          <span>🛍️</span>
+          <span class="logo-text">ShopKu</span>
+        </a>
         <div class="search-box">
-          <input type="text" id="searchInput" placeholder="Cari sepatu, elektronik, baju, dll..." oninput="renderProducts()">
+          <input type="text" id="searchInput" placeholder="Cari produk di ShopKu..." oninput="renderProducts()">
           <button onclick="renderProducts()">Cari</button>
         </div>
         <button class="cart-btn" onclick="toggleCart(true)" title="Keranjang Belanja">
@@ -587,12 +692,12 @@
       </div>
       <div class="side-banners">
         <div class="side-banner voucher">
-          <h3>🎟️ Voucher Cashback</h3>
-          <p>Klaim hingga Rp50.000</p>
+          <h3>🎟️ Cashback</h3>
+          <p>Hingga Rp50.000</p>
         </div>
         <div class="side-banner ongkir">
-          <h3>🚚 Gratis Ongkir Rp0</h3>
-          <p>Minimal belanja mulai Rp20rb</p>
+          <h3>🚚 Gratis Ongkir</h3>
+          <p>Mulai Rp20rb</p>
         </div>
       </div>
     </section>
@@ -611,12 +716,12 @@
         <div class="section-title">
           ⚡ Flash Sale
           <div class="timer" id="flashTimer">
-            <span id="hours">02</span> :
-            <span id="minutes">45</span> :
+            <span id="hours">02</span>:
+            <span id="minutes">45</span>:
             <span id="seconds">19</span>
           </div>
         </div>
-        <span style="font-size: 13px; color: var(--muted);" id="resultCount"></span>
+        <span style="font-size: 12px; color: var(--muted);" id="resultCount"></span>
       </div>
       <div class="products-grid" id="productGrid"></div>
     </section>
@@ -660,7 +765,7 @@
       { id: 3, name: "Sepatu Sneakers Pria Wanita Running Sport", category: "Sepatu", price: 185000, oldPrice: 320000, discount: 42, rating: 4.7, sold: "890", icon: "👟" },
       { id: 4, name: "Kaos Oversize Cotton Combed 24s Polos", category: "Fashion", price: 49000, oldPrice: 89000, discount: 45, rating: 4.9, sold: "10rb+", icon: "👕" },
       { id: 5, name: "Smartwatch Waterproof Anti Air Fitness Tracker", category: "Aksesoris", price: 215000, oldPrice: 450000, discount: 52, rating: 4.8, sold: "2,1rb", icon: "⌚" },
-      { id: 6, name: "Lamp LED Meja Belajar Aesthetic Rechargeable", category: "Rumah", price: 65000, oldPrice: 120000, discount: 46, rating: 4.9, sold: "3,4rb", icon: "💡" },
+      { id: 6, name: "Lampu LED Meja Belajar Aesthetic Rechargeable", category: "Rumah", price: 65000, oldPrice: 120000, discount: 46, rating: 4.9, sold: "3,4rb", icon: "💡" },
       { id: 7, name: "Kemeja Flanel Pria Lengan Panjang Premium", category: "Fashion", price: 98000, oldPrice: 165000, discount: 41, rating: 4.7, sold: "650", icon: "👔" },
       { id: 8, name: "Kopi Arabika Roasted Bean 500gr Fresh", category: "Makanan", price: 79000, oldPrice: 110000, discount: 28, rating: 5.0, sold: "1,8rb", icon: "☕" },
       { id: 9, name: "Tas Ransel Laptop Anti Air 15.6 Inch", category: "Aksesoris", price: 129000, oldPrice: 249000, discount: 48, rating: 4.8, sold: "5,2rb", icon: "🎒" },
@@ -668,7 +773,11 @@
     ];
 
     let activeCategory = "Semua";
-    let cart = [];
+    let cart = JSON.parse(localStorage.getItem("shopku_cart") || "[]");
+
+    function saveCart() {
+      localStorage.setItem("shopku_cart", JSON.stringify(cart));
+    }
 
     function formatRupiah(num) {
       return "Rp" + num.toLocaleString("id-ID");
@@ -698,7 +807,7 @@
         return matchCat && matchSearch;
       });
 
-      document.getElementById("resultCount").textContent = `${filtered.length} produk ditemukan`;
+      document.getElementById("resultCount").textContent = `${filtered.length} produk`;
       const grid = document.getElementById("productGrid");
 
       if (filtered.length === 0) {
@@ -712,11 +821,9 @@
           <div class="product-img">${p.icon}</div>
           <div class="product-info">
             <div class="product-title">${p.name}</div>
-            <div class="product-price">
-              ${formatRupiah(p.price)}
-            </div>
+            <div class="product-price">${formatRupiah(p.price)}</div>
             <div class="product-meta">
-              <span><span class="product-old-price">${formatRupiah(p.oldPrice)}</span></span>
+              <span class="product-old-price">${formatRupiah(p.oldPrice)}</span>
               <span><span class="star">★</span> ${p.rating} | ${p.sold} terjual</span>
             </div>
             <button class="add-cart-btn" onclick="addToCart(${p.id})">+ Keranjang</button>
@@ -733,8 +840,9 @@
       } else {
         cart.push({ ...product, qty: 1 });
       }
+      saveCart();
       updateCartUI();
-      showToast("Berhasil ditambahkan ke keranjang!");
+      showToast("Ditambahkan ke keranjang!");
     }
 
     function changeQty(id, delta) {
@@ -744,6 +852,7 @@
       if (item.qty <= 0) {
         cart = cart.filter(i => i.id !== id);
       }
+      saveCart();
       updateCartUI();
     }
 
@@ -782,6 +891,7 @@
 
     function toggleCart(open) {
       document.getElementById("cartOverlay").classList.toggle("open", open);
+      document.body.style.overflow = open ? "hidden" : "";
     }
 
     function checkout() {
@@ -792,6 +902,7 @@
       const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
       alert(`Terima kasih telah berbelanja di ShopKu!\nTotal pesanan: ${formatRupiah(total)}\nPesanan kamu segera diproses.`);
       cart = [];
+      saveCart();
       updateCartUI();
       toggleCart(false);
     }
@@ -819,7 +930,6 @@
       document.getElementById("seconds").textContent = s;
     }, 1000);
 
-    // Inisialisasi
     renderCategories();
     renderProducts();
     updateCartUI();
