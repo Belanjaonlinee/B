@@ -1,365 +1,902 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MLBB Esports Tournament Overlay</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;800&family=Teko:wght@600;700&display=swap');
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOverlay - Mobile Legends Live Overlay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --plum-dark: #18101e;
+      --plum-mid: #2a142d;
+      --plum-light: #3a1834;
+      --accent-magenta: #d64e8c;
+      --accent-pink: #f472b6;
+      --accent-gold: #f5c451;
+      --win-green: #34d399;
+      --lose-red: #f87171;
+    }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    width: 100vw; height: 100vh;
-    background: transparent; /* Transparan untuk Prism Live / CameraFi / OBS */
-    overflow: hidden;
-    font-family: 'Rajdhani', sans-serif;
-    color: #fff;
-  }
+    * {
+      box-sizing: border-box;
+    }
 
-  /* ================= 1. TOP SCOREBOARD (ESPORTS STYLE) ================= */
-  .esports-hud {
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
-  }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #f8fafc;
+      background: radial-gradient(circle at top right, #2e1430 0%, #140d18 45%, #0d0911 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.25s ease;
+    }
 
-  .team-box {
-    display: flex;
-    align-items: center;
-    height: 46px;
-    min-width: 170px;
-    background: linear-gradient(180deg, #111827 0%, #030712 100%);
-    position: relative;
-    padding: 0 16px;
-  }
-  .team-left {
-    border-top: 3px solid #0ea5e9;
-    border-bottom: 2px solid #0ea5e9;
-    clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
-    justify-content: flex-end;
-    padding-right: 26px;
-    margin-right: -12px;
-  }
-  .team-right {
-    border-top: 3px solid #ef4444;
-    border-bottom: 2px solid #ef4444;
-    clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
-    justify-content: flex-start;
-    padding-left: 26px;
-    margin-left: -12px;
-  }
+    /* Pola kotak-kotak abu saat mode transparan preview aktif */
+    body.preview-transparent {
+      background-color: #1f1f23;
+      background-image:
+        linear-gradient(45deg, #2a2a30 25%, transparent 25%),
+        linear-gradient(-45deg, #2a2a30 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2a2a30 75%),
+        linear-gradient(-45deg, transparent 75%, #2a2a30 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
 
-  .team-name {
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-  }
-  .team-left .team-name { color: #38bdf8; }
-  .team-right .team-name { color: #f87171; }
+    /* Transparan penuh untuk OBS Browser Source */
+    body.obs-transparent {
+      background: transparent !important;
+      background-image: none !important;
+    }
 
-  .score-box {
-    width: 44px; height: 50px;
-    background: #1e293b;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: 'Teko', sans-serif;
-    font-size: 36px;
-    font-weight: 700;
-    z-index: 2;
-    border-top: 3px solid #facc15;
-    border-bottom: 3px solid #facc15;
-  }
-  .score-left {
-    background: linear-gradient(135deg, #0284c7, #0369a1);
-    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
-  }
-  .score-right {
-    background: linear-gradient(135deg, #dc2626, #991b1b);
-    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
-  }
+    .ml-card {
+      background: linear-gradient(135deg, rgba(30, 20, 36, 0.96) 0%, rgba(58, 24, 52, 0.94) 100%);
+      border: 1px solid rgba(244, 114, 182, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
 
-  .center-badge {
-    width: 78px; height: 54px;
-    background: linear-gradient(180deg, #0f172a, #020617);
-    border: 2px solid #facc15;
-    border-radius: 6px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    z-index: 3;
-    margin: 0 2px;
-  }
-  .center-badge .match-type {
-    font-size: 13px;
-    font-weight: 800;
-    color: #facc15;
-    letter-spacing: 1px;
-  }
-  .center-badge .game-num {
-    font-size: 10px;
-    color: #94a3b8;
-    font-weight: 700;
-  }
+    .ml-card-dark {
+      background: linear-gradient(145deg, rgba(22, 20, 26, 0.96) 0%, rgba(36, 20, 34, 0.94) 100%);
+      border: 1px solid rgba(244, 114, 182, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
 
-  /* ================= 2. MINIMAP COVER (KIRI ATAS) ================= */
-  .map-cover {
-    position: absolute;
-    top: 0; left: 0;
-    width: 18vw; height: 18vw;
-    max-width: 210px; max-height: 210px;
-    background: linear-gradient(135deg, rgba(2,6,23,0.96), rgba(15,23,42,0.94));
-    border-right: 3px solid #facc15;
-    border-bottom: 3px solid #facc15;
-    border-bottom-right-radius: 14px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
-  }
-  .map-cover .tag {
-    font-size: 11px;
-    background: #ef4444;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    margin-bottom: 6px;
-  }
-  .map-cover .brand {
-    font-size: 16px;
-    font-weight: 800;
-    color: #facc15;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .map-cover .sub {
-    font-size: 11px;
-    color: #cbd5e1;
-    margin-top: 2px;
-  }
+    .gold-glow {
+      color: var(--accent-gold);
+      text-shadow: 0 0 18px rgba(245, 196, 81, 0.35);
+    }
 
-  /* ================= 3. BOTTOM TICKER ================= */
-  .ticker-bar {
-    position: absolute;
-    bottom: 0; left: 0; width: 100%;
-    height: 30px;
-    background: linear-gradient(90deg, #020617, #0f172a, #020617);
-    border-top: 2px solid #facc15;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-  }
-  .ticker-label {
-    background: #facc15;
-    color: #020617;
-    font-weight: 800;
-    font-size: 13px;
-    padding: 0 14px;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    z-index: 2;
-    letter-spacing: 1px;
-    clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
-  }
-  .ticker-track {
-    white-space: nowrap;
-    padding-left: 100%;
-    animation: scroll 20s linear infinite;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-  }
-  .ticker-track span { color: #facc15; margin: 0 14px; }
+    .magenta-glow {
+      color: var(--accent-pink);
+      text-shadow: 0 0 14px rgba(244, 114, 182, 0.35);
+    }
 
-  @keyframes scroll {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-100%); }
-  }
+    /* Custom Scrollbar untuk panel kontrol */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(214, 78, 140, 0.45);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(244, 114, 182, 0.7);
+    }
 
-  /* ================= 4. PANEL KONTROL (TOMBOL GEAR) ================= */
-  .ctrl-toggle {
-    position: absolute;
-    bottom: 38px;
-    right: 12px;
-    background: rgba(15, 23, 42, 0.85);
-    color: #facc15;
-    border: 1px solid #facc15;
-    border-radius: 50%;
-    width: 36px; height: 36px;
-    font-size: 18px;
-    cursor: pointer;
-    z-index: 10;
-  }
-  .ctrl-panel {
-    position: absolute;
-    bottom: 82px;
-    right: 12px;
-    background: rgba(2, 6, 23, 0.95);
-    border: 1px solid #334155;
-    border-radius: 10px;
-    padding: 12px;
-    width: 240px;
-    display: none;
-    flex-direction: column;
-    gap: 8px;
-    z-index: 10;
-    font-size: 13px;
-  }
-  .ctrl-panel.open { display: flex; }
-  .ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .ctrl-row input {
-    width: 110px;
-    padding: 4px 6px;
-    background: #1e293b;
-    border: 1px solid #475569;
-    color: #fff;
-    border-radius: 4px;
-    font-size: 12px;
-  }
-  .btn-s {
-    background: #334155;
-    color: #fff;
-    border: none;
-    padding: 4px 10px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: bold;
-  }
-  .btn-blue { background: #0284c7; }
-  .btn-red { background: #dc2626; }
-  .btn-gold { background: #eab308; color: #000; width: 100%; margin-top: 4px; }
-</style>
+    /* Transisi smooth bar chart */
+    .perf-bar {
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    /* Ring progress */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Hide UI state */
+    body.ui-hidden #control-drawer,
+    body.ui-hidden #floating-open-btn,
+    body.ui-hidden #top-hint-bar {
+      display: none !important;
+    }
+
+    /* Saat fokus 1 kartu */
+    .single-focus-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .single-focus-wrapper .overlay-item {
+      width: 100%;
+      max-width: 440px;
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 640px) {
+      .single-focus-wrapper .overlay-item {
+        transform: scale(1);
+      }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- MINIMAP COVER -->
-  <div class="map-cover">
-    <div class="tag">LIVE MATCH</div>
-    <div class="brand">TOURNAMENT</div>
-    <div class="sub">ANTI-SNIPE ON</div>
-  </div>
-
-  <!-- TOP SCOREBOARD -->
-  <div class="esports-hud">
-    <div class="team-box team-left">
-      <div class="team-name" id="nameA">TIM A</div>
-    </div>
-    <div class="score-box score-left" id="scoreA">0</div>
-
-    <div class="center-badge">
-      <div class="match-type" id="matchFormat">BO3</div>
-      <div class="game-num" id="gameNum">GAME 1</div>
-    </div>
-
-    <div class="score-box score-right" id="scoreB">0</div>
-    <div class="team-box team-right">
-      <div class="team-name" id="nameB">TIM B</div>
+  <!-- Tombol kecil pengingat shortcut (bisa disembunyikan bersama UI) -->
+  <div id="top-hint-bar" class="fixed top-3 left-3 z-40 flex items-center gap-2">
+    <button id="toggle-drawer-btn" onclick="toggleDrawer()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#241428]/90 border border-pink-500/30 text-pink-200 hover:bg-pink-600/30 hover:text-white transition shadow-lg backdrop-blur-md text-xs font-semibold cursor-pointer">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+      </svg>
+      <span>Panel Kontrol</span>
+    </button>
+    <div class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-[11px] text-slate-300 backdrop-blur-md">
+      <span>Tekan</span>
+      <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-pink-300 font-bold">H</kbd>
+      <span>untuk Hide/Show UI (OBS)</span>
     </div>
   </div>
 
-  <!-- BOTTOM RUNNING TEXT -->
-  <div class="ticker-bar">
-    <div class="ticker-label">LIVE INFO</div>
-    <div class="ticker-track">
-      🏆 GRAND FINAL MLBB TOURNAMENT <span>◆</span> Jangan lupa Follow & Tap-Tap Layar untuk dukung tim jagoanmu! <span>◆</span> Open Mabar & Scrim — Cek Bio!
-    </div>
-  </div>
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-xl bg-[#2a142d]/95 border border-pink-400/40 text-xs font-semibold text-pink-100 shadow-2xl backdrop-blur-md"></div>
 
-  <!-- TOMBOL & PANEL KONTROL -->
-  <button class="ctrl-toggle" onclick="togglePanel()" title="Pengaturan Skor">⚙</button>
-  <div class="ctrl-panel" id="panel">
-    <div class="ctrl-row">
-      <span>Tim A:</span>
-      <input type="text" id="inNameA" value="TIM A" oninput="updateUI()">
-    </div>
-    <div class="ctrl-row">
-      <span>Skor A:</span>
-      <div>
-        <button class="btn-s" onclick="chgScore('A', -1)">-</button>
-        <button class="btn-s btn-blue" onclick="chgScore('A', 1)">+</button>
+  <!-- AREA UTAMA OVERLAY -->
+  <main id="overlay-stage" class="w-full min-h-screen p-4 sm:p-8 pt-16 sm:pt-16 transition-all duration-300">
+    <div id="overlay-grid" class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+
+      <!-- 1. IDENTITY CARD -->
+      <div id="card-identity" class="overlay-item ml-card rounded-2xl p-4 sm:p-5 flex items-center gap-4">
+        <div class="relative shrink-0">
+          <div id="id-avatar-wrap" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-pink-300 via-pink-400 to-rose-400 flex items-center justify-center shadow-lg shadow-pink-500/20 overflow-hidden border-2 border-pink-200/60">
+            <span id="id-avatar-initial" class="text-2xl sm:text-3xl font-extrabold text-[#1e1424]">S</span>
+            <img id="id-avatar-img" src="" alt="Avatar" class="w-full h-full object-cover hidden" onerror="this.classList.add('hidden'); document.getElementById('id-avatar-initial').classList.remove('hidden');" />
+          </div>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2 id="id-name-display" class="text-base sm:text-lg font-extrabold tracking-wide text-white uppercase truncate">SEBUAH IKYY</h2>
+          <p id="id-server-display" class="text-[11px] sm:text-xs text-pink-100/75 font-medium mt-0.5 truncate">ID 123456789 (1234)</p>
+          <p id="id-rank-display" class="text-[11px] sm:text-xs text-pink-200/90 font-semibold mt-0.5 truncate">Level 95 • Legend V</p>
+        </div>
       </div>
-    </div>
-    <div class="ctrl-row">
-      <span>Tim B:</span>
-      <input type="text" id="inNameB" value="TIM B" oninput="updateUI()">
-    </div>
-    <div class="ctrl-row">
-      <span>Skor B:</span>
-      <div>
-        <button class="btn-s" onclick="chgScore('B', -1)">-</button>
-        <button class="btn-s btn-red" onclick="chgScore('B', 1)">+</button>
+
+      <!-- 2. PERFORMANCE CARD -->
+      <div id="card-performance" class="overlay-item ml-card-dark rounded-2xl p-4 sm:p-5 text-center">
+        <div class="text-[10px] tracking-[0.2em] uppercase text-slate-400 font-semibold mb-1">AVERAGE KDA</div>
+        <div id="perf-kda-display" class="text-2xl sm:text-3xl font-extrabold gold-glow tracking-tight mb-4">8.3/5.6/12.1</div>
+        <div class="grid grid-cols-4 gap-2 pt-3 border-t border-white/10">
+          <div class="flex flex-col">
+            <span class="text-[10px] text-slate-400 font-medium">Kill</span>
+            <span id="perf-kill-display" class="text-sm sm:text-base font-bold text-white mt-0.5">8.3</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] text-slate-400 font-medium">Death</span>
+            <span id="perf-death-display" class="text-sm sm:text-base font-bold text-white mt-0.5">5.6</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] text-slate-400 font-medium">Assist</span>
+            <span id="perf-assist-display" class="text-sm sm:text-base font-bold text-white mt-0.5">12.1</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] text-slate-400 font-medium">MVP</span>
+            <span id="perf-mvp-display" class="text-sm sm:text-base font-bold text-amber-300 mt-0.5">972</span>
+          </div>
+        </div>
       </div>
+
+      <!-- 3. MODE STATS CARD -->
+      <div id="card-modestats" class="overlay-item ml-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center gap-1.5 mb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>
+          <span class="text-[10px] tracking-[0.18em] uppercase text-pink-200/70 font-semibold">MODE STATS</span>
+        </div>
+        <div class="flex items-center justify-between gap-4 bg-black/20 rounded-xl p-3 border border-white/5">
+          <div>
+            <div class="text-lg sm:text-xl font-extrabold text-white leading-tight">Ranked</div>
+            <div id="mode-ranked-matches-display" class="text-xs text-pink-100/60 font-medium mt-0.5">4,784 matches</div>
+          </div>
+          <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+            <svg class="w-14 h-14" viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5" />
+              <circle id="mode-ring-circle" class="progress-ring-circle" cx="30" cy="30" r="24" fill="none" stroke="#d64e8c" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.796" stroke-dashoffset="64.84" />
+            </svg>
+            <span id="mode-ranked-wr-display" class="absolute text-xs font-extrabold text-white">57%</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3 pt-2 border-t border-white/10">
+          <div class="bg-black/15 rounded-xl p-2">
+            <div class="text-[10px] text-pink-100/70 font-medium">Classic</div>
+            <div id="mode-classic-wr-display" class="text-sm font-extrabold text-white">60%</div>
+            <div id="mode-classic-matches-display" class="text-[9px] text-pink-100/50 truncate">1,811 Matches</div>
+          </div>
+          <div class="bg-black/15 rounded-xl p-2">
+            <div class="text-[10px] text-pink-100/70 font-medium">Brawl</div>
+            <div id="mode-brawl-wr-display" class="text-sm font-extrabold text-white">59%</div>
+            <div id="mode-brawl-matches-display" class="text-[9px] text-pink-100/50 truncate">195 Matches</div>
+          </div>
+          <div class="bg-black/15 rounded-xl p-2">
+            <div class="text-[10px] text-pink-100/70 font-medium">Vs_ai</div>
+            <div id="mode-ai-wr-display" class="text-sm font-extrabold text-white">51%</div>
+            <div id="mode-ai-matches-display" class="text-[9px] text-pink-100/50 truncate">110 Matches</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. ULTIMATE CARD -->
+      <div id="card-ultimate" class="overlay-item ml-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-white/10">
+          <div class="flex items-center gap-3 min-w-0">
+            <!-- Ikon Rank SVG -->
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400/20 via-pink-500/20 to-purple-800/40 border border-amber-300/40 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div id="ult-name-display" class="text-sm font-extrabold text-white uppercase truncate">SEBUAH IKYY</div>
+              <div class="flex items-center gap-1.5 text-[11px] text-pink-100/75 mt-0.5">
+                <span id="ult-rank-display">Legend V</span>
+                <span class="text-amber-300 font-bold" id="ult-star-display">★ 1</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 text-right shrink-0">
+            <div>
+              <div class="text-[9px] tracking-wider uppercase text-emerald-300 font-bold">WIN</div>
+              <div id="ult-win-display" class="text-xs font-extrabold text-white">3974</div>
+            </div>
+            <div>
+              <div class="text-[9px] tracking-wider uppercase text-rose-300 font-bold">LOSE</div>
+              <div id="ult-lose-display" class="text-xs font-extrabold text-white">2952</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 py-3 text-center border-b border-white/10">
+          <div>
+            <div class="text-[9px] text-pink-100/60">Win rate</div>
+            <div id="ult-wr-display" class="text-xs font-extrabold text-white mt-0.5">57.38%</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-pink-100/60">Matches</div>
+            <div id="ult-matches-display" class="text-xs font-extrabold text-white mt-0.5">6926</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-pink-100/60">KDA</div>
+            <div id="ult-kda-display" class="text-xs font-extrabold gold-glow mt-0.5">8.3/5.6/12.1</div>
+          </div>
+          <div>
+            <div class="text-[9px] text-pink-100/60">MVP</div>
+            <div id="ult-mvp-display" class="text-xs font-extrabold text-amber-300 mt-0.5">972</div>
+          </div>
+        </div>
+
+        <div id="ult-history-list" class="mt-3 space-y-1.5">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <!-- 5. RECENT PERFORMANCE CARD -->
+      <div id="card-recent" class="overlay-item ml-card-dark rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm sm:text-base font-extrabold text-pink-200 tracking-wide">Recent Performance</h3>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 font-semibold border border-pink-500/20">Last 5</span>
+        </div>
+        <div id="recent-chart-container" class="flex items-end justify-between gap-2 h-36 pt-5 pb-1 px-1">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <!-- 6. HERO POWER LIST CARD -->
+      <div id="card-heropower" class="overlay-item ml-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm sm:text-base font-extrabold text-white tracking-wide">Hero Power</h3>
+          <span class="text-[10px] text-pink-200/60 font-medium uppercase tracking-wider">Top 5</span>
+        </div>
+        <div id="hero-power-list" class="space-y-2">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
     </div>
-    <div class="ctrl-row">
-      <span>Format:</span>
-      <select id="inFormat" onchange="updateUI()" style="background:#1e293b;color:#fff;padding:3px;border-radius:4px;">
-        <option value="BO1">BO1</option>
-        <option value="BO3" selected>BO3</option>
-        <option value="BO5">BO5</option>
-      </select>
+  </main>
+
+  <!-- PANEL KONTROL (SIDEBAR / FLOATING DRAWER) -->
+  <aside id="control-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[390px] bg-[#140c18]/96 border-l border-pink-500/25 shadow-2xl backdrop-blur-xl z-50 flex flex-col transform translate-x-full transition-transform duration-300">
+    <!-- Header Drawer -->
+    <div class="flex items-center justify-between p-4 border-b border-white/10">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#d64e8c] to-[#7e2256] flex items-center justify-center font-extrabold text-sm text-white shadow">M</div>
+        <div>
+          <div class="text-sm font-extrabold text-white leading-none">MOverlay Studio</div>
+          <div class="text-[10px] text-pink-200/60 mt-1">OBS & TikTok Live Controller</div>
+        </div>
+      </div>
+      <button onclick="toggleDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Tutup Panel">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
     </div>
-    <div class="ctrl-row">
-      <span>Game:</span>
-      <input type="text" id="inGame" value="GAME 1" oninput="updateUI()">
+
+    <!-- Body Drawer (Scrollable) -->
+    <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-5">
+
+      <!-- Mode OBS & Layout -->
+      <section class="bg-white/5 rounded-xl p-3.5 border border-white/10 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-pink-300">Pengaturan OBS & Tampilan</div>
+        
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-trans-preview" onclick="setBgMode('preview')" class="px-3 py-2 rounded-lg text-[11px] font-semibold border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10 transition cursor-pointer">
+            Preview Kotak
+          </button>
+          <button id="btn-trans-obs" onclick="setBgMode('obs')" class="px-3 py-2 rounded-lg text-[11px] font-semibold border border-pink-500/40 bg-pink-600/20 text-pink-100 hover:bg-pink-600/35 transition cursor-pointer">
+            Transparan OBS
+          </button>
+        </div>
+        <button onclick="setBgMode('normal')" class="w-full px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-white/10 bg-black/30 text-slate-300 hover:bg-white/10 transition cursor-pointer">
+          Background Normal (Dark Plum)
+        </button>
+
+        <div class="pt-2 border-t border-white/10">
+          <label class="block text-[11px] text-slate-300 font-semibold mb-1.5">Mode Layout (Grid / Single Focus)</label>
+          <select id="layout-mode-select" onchange="changeLayoutMode(this.value)" class="w-full rounded-lg bg-[#1d1222] border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-pink-400">
+            <option value="grid">Grid (Semua Kartu Aktif)</option>
+            <option value="card-identity">Fokus 1: Identity</option>
+            <option value="card-performance">Fokus 2: Performance</option>
+            <option value="card-modestats">Fokus 3: Mode Stats</option>
+            <option value="card-ultimate">Fokus 4: Ultimate</option>
+            <option value="card-recent">Fokus 5: Recent Performance</option>
+            <option value="card-heropower">Fokus 6: Hero Power List</option>
+          </select>
+        </div>
+
+        <button onclick="toggleHideUI()" class="w-full py-2 rounded-lg bg-gradient-to-r from-[#d64e8c] to-[#b83773] hover:opacity-90 text-white text-xs font-bold shadow-lg transition cursor-pointer">
+          Sembunyikan Semua UI (Shortcut: H)
+        </button>
+      </section>
+
+      <!-- Toggle Kartu -->
+      <section class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+        <div class="text-xs font-bold uppercase tracking-wider text-pink-300 mb-2.5">Tampilkan / Sembunyikan Kartu</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-identity" class="accent-pink-500"> Identity</label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-performance" class="accent-pink-500"> Performance</label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-modestats" class="accent-pink-500"> Mode Stats</label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-ultimate" class="accent-pink-500"> Ultimate</label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-recent" class="accent-pink-500"> Recent Perf</label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-heropower" class="accent-pink-500"> Hero Power</label>
+        </div>
+      </section>
+
+      <!-- Editor Data Real-time -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold uppercase tracking-wider text-pink-300">Editor Data Real-time</div>
+          <button onclick="resetDefaultData()" class="text-[10px] text-rose-300 hover:underline cursor-pointer">Reset Default</button>
+        </div>
+
+        <!-- Tab Form 1: Identity & Rank -->
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2.5">
+          <div class="text-[11px] font-bold text-white">1. Identity & Ultimate Header</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400">Nama Akun</label>
+              <input id="inp-name" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Inisial Avatar</label>
+              <input id="inp-initial" type="text" maxlength="2" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400">URL Gambar Avatar (Opsional)</label>
+            <input id="inp-avatar-url" type="text" placeholder="https://..." class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400">ID Server</label>
+              <input id="inp-idserver" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Level</label>
+              <input id="inp-level" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400">Rank</label>
+              <input id="inp-rank" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Bintang (★)</label>
+              <input id="inp-star" type="number" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Form 2: Performance & Win/Lose -->
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2.5">
+          <div class="text-[11px] font-bold text-white">2. Performance & Ultimate Stats</div>
+          <div class="grid grid-cols-4 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400">Kill</label>
+              <input id="inp-kill" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Death</label>
+              <input id="inp-death" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Assist</label>
+              <input id="inp-assist" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">MVP</label>
+              <input id="inp-mvp" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400">Win</label>
+              <input id="inp-win" type="number" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Lose</label>
+              <input id="inp-lose" type="number" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Winrate %</label>
+              <input id="inp-ult-wr" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Form 3: Mode Stats -->
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2.5">
+          <div class="text-[11px] font-bold text-white">3. Mode Stats</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400">Ranked WR (%)</label>
+              <input id="inp-ranked-wr" type="number" min="0" max="100" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Ranked Matches</label>
+              <input id="inp-ranked-matches" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400">Classic WR / Match</label>
+              <div class="flex gap-1 mt-0.5">
+                <input id="inp-classic-wr" type="text" class="w-1/2 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white" />
+                <input id="inp-classic-m" type="text" class="w-1/2 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400">Brawl WR / Match</label>
+              <div class="flex gap-1 mt-0.5">
+                <input id="inp-brawl-wr" type="text" class="w-1/2 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white" />
+                <input id="inp-brawl-m" type="text" class="w-1/2 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Form 4: Recent Performance (5 Match) -->
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2">
+          <div class="text-[11px] font-bold text-white">5. Recent Performance (5 Match)</div>
+          <div id="recent-inputs-wrap" class="space-y-1.5">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- Tab Form 5: Hero Power List -->
+        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2">
+          <div class="text-[11px] font-bold text-white">6. Hero Power List (Top 5)</div>
+          <div id="heropower-inputs-wrap" class="space-y-1.5">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+      </section>
     </div>
-    <button class="btn-s btn-gold" onclick="resetMatch()">RESET SKOR</button>
-  </div>
+  </aside>
 
   <script>
-    let scoreA = parseInt(localStorage.getItem('es_scoreA')) || 0;
-    let scoreB = parseInt(localStorage.getItem('es_scoreB')) || 0;
+    const STORAGE_KEY = 'moverlay_data_v1';
 
-    function togglePanel() {
-      document.getElementById('panel').classList.toggle('open');
-    }
-
-    function updateUI() {
-      const nA = document.getElementById('inNameA').value || 'TIM A';
-      const nB = document.getElementById('inNameB').value || 'TIM B';
-      const fmt = document.getElementById('inFormat').value;
-      const gm = document.getElementById('inGame').value || 'GAME 1';
-
-      document.getElementById('nameA').innerText = nA;
-      document.getElementById('nameB').innerText = nB;
-      document.getElementById('matchFormat').innerText = fmt;
-      document.getElementById('gameNum').innerText = gm;
-      document.getElementById('scoreA').innerText = scoreA;
-      document.getElementById('scoreB').innerText = scoreB;
-
-      localStorage.setItem('es_nameA', nA);
-      localStorage.setItem('es_nameB', nB);
-      localStorage.setItem('es_scoreA', scoreA);
-      localStorage.setItem('es_scoreB', scoreB);
-    }
-
-    function chgScore(team, val) {
-      if (team === 'A') scoreA = Math.max(0, scoreA + val);
-      else scoreB = Math.max(0, scoreB + val);
-      updateUI();
-    }
-
-    function resetMatch() {
-      scoreA = 0; scoreB = 0;
-      document.getElementById('inGame').value = 'GAME 1';
-      updateUI();
-    }
-
-    // Load data tersimpan
-    window.onload = () => {
-      if (localStorage.getItem('es_nameA')) document.getElementById('inNameA').value = localStorage.getItem('es_nameA');
-      if (localStorage.getItem('es_nameB')) document.getElementById('inNameB').value = localStorage.getItem('es_nameB');
-      updateUI();
+    const DEFAULT_DATA = {
+      name: 'SEBUAH IKYY',
+      initial: 'S',
+      avatarUrl: '',
+      idServer: 'ID 123456789 (1234)',
+      level: 'Level 95',
+      rank: 'Legend V',
+      star: 1,
+      kill: '8.3',
+      death: '5.6',
+      assist: '12.1',
+      mvp: '972',
+      win: 3974,
+      lose: 2952,
+      ultWr: '57.38%',
+      rankedWr: 57,
+      rankedMatches: '4,784 matches',
+      classicWr: '60%',
+      classicMatches: '1,811 Matches',
+      brawlWr: '59%',
+      brawlMatches: '195 Matches',
+      aiWr: '51%',
+      aiMatches: '110 Matches',
+      history: [
+        { hero: 'Nolan', result: 'Victory', kda: '12/3/4', color: 'from-violet-500 to-fuchsia-600' },
+        { hero: 'Lesley', result: 'Victory', kda: '18/5/6', color: 'from-rose-500 to-orange-400' },
+        { hero: 'Harith', result: 'Victory', kda: '19/6/15', color: 'from-cyan-500 to-blue-600' }
+      ],
+      recent: [
+        { score: 5.3, status: 'W' },
+        { score: 4.4, status: 'W' },
+        { score: 4.3, status: 'W' },
+        { score: 2.9, status: 'L' },
+        { score: 3.1, status: 'W' }
+      ],
+      heroPower: [
+        { name: 'Zetian', power: 2868, color: 'from-amber-400 to-rose-500' },
+        { name: 'Nolan', power: 2781, color: 'from-purple-500 to-pink-500' },
+        { name: 'Rafaela', power: 2656, color: 'from-sky-400 to-indigo-500' },
+        { name: 'Martis', power: 2623, color: 'from-rose-500 to-red-700' },
+        { name: 'Aamon', power: 2587, color: 'from-teal-400 to-emerald-600' }
+      ],
+      visibleCards: {
+        'card-identity': true,
+        'card-performance': true,
+        'card-modestats': true,
+        'card-ultimate': true,
+        'card-recent': true,
+        'card-heropower': true
+      }
     };
+
+    let state = loadData();
+    let drawerOpen = false;
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...DEFAULT_DATA, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Gagal memuat data:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal menyimpan data:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2200);
+    }
+
+    function renderOverlay() {
+      // 1. Identity
+      document.getElementById('id-name-display').textContent = state.name;
+      document.getElementById('id-server-display').textContent = state.idServer;
+      document.getElementById('id-rank-display').textContent = `${state.level} • ${state.rank}`;
+      document.getElementById('id-avatar-initial').textContent = state.initial || (state.name ? state.name[0] : 'S');
+
+      const img = document.getElementById('id-avatar-img');
+      const initEl = document.getElementById('id-avatar-initial');
+      if (state.avatarUrl && state.avatarUrl.trim() !== '') {
+        img.src = state.avatarUrl.trim();
+        img.classList.remove('hidden');
+        initEl.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        initEl.classList.remove('hidden');
+      }
+
+      // 2. Performance
+      const kdaStr = `${state.kill}/${state.death}/${state.assist}`;
+      document.getElementById('perf-kda-display').textContent = kdaStr;
+      document.getElementById('perf-kill-display').textContent = state.kill;
+      document.getElementById('perf-death-display').textContent = state.death;
+      document.getElementById('perf-assist-display').textContent = state.assist;
+      document.getElementById('perf-mvp-display').textContent = state.mvp;
+
+      // 3. Mode Stats
+      const rWr = Math.max(0, Math.min(100, Number(state.rankedWr) || 0));
+      document.getElementById('mode-ranked-wr-display').textContent = `${rWr}%`;
+      document.getElementById('mode-ranked-matches-display').textContent = state.rankedMatches;
+      const circumference = 2 * Math.PI * 24;
+      const offset = circumference - (rWr / 100) * circumference;
+      document.getElementById('mode-ring-circle').style.strokeDashoffset = offset;
+
+      document.getElementById('mode-classic-wr-display').textContent = state.classicWr;
+      document.getElementById('mode-classic-matches-display').textContent = state.classicMatches;
+      document.getElementById('mode-brawl-wr-display').textContent = state.brawlWr;
+      document.getElementById('mode-brawl-matches-display').textContent = state.brawlMatches;
+      document.getElementById('mode-ai-wr-display').textContent = state.aiWr;
+      document.getElementById('mode-ai-matches-display').textContent = state.aiMatches;
+
+      // 4. Ultimate
+      document.getElementById('ult-name-display').textContent = state.name;
+      document.getElementById('ult-rank-display').textContent = state.rank;
+      document.getElementById('ult-star-display').textContent = `★ ${state.star}`;
+      document.getElementById('ult-win-display').textContent = state.win;
+      document.getElementById('ult-lose-display').textContent = state.lose;
+      document.getElementById('ult-wr-display').textContent = state.ultWr;
+      document.getElementById('ult-matches-display').textContent = (Number(state.win) || 0) + (Number(state.lose) || 0);
+      document.getElementById('ult-kda-display').textContent = kdaStr;
+      document.getElementById('ult-mvp-display').textContent = state.mvp;
+
+      const histEl = document.getElementById('ult-history-list');
+      histEl.innerHTML = state.history.map(item => `
+        <div class="flex items-center justify-between bg-black/20 rounded-xl px-2.5 py-1.5 border border-white/5">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-6 h-6 rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center text-[10px] font-extrabold text-white shrink-0">
+              ${item.hero[0]}
+            </div>
+            <span class="text-xs font-bold text-white truncate">${item.hero}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[10px] font-semibold ${item.result === 'Victory' ? 'text-emerald-400' : 'text-rose-400'}">${item.result}</span>
+            <span class="text-[11px] font-bold text-pink-100/90 tabular-nums">${item.kda}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 5. Recent Performance
+      const maxScore = Math.max(...state.recent.map(r => Number(r.score) || 1), 6);
+      const chartEl = document.getElementById('recent-chart-container');
+      chartEl.innerHTML = state.recent.map(item => {
+        const pct = Math.max(18, Math.round(((Number(item.score) || 0) / maxScore) * 100));
+        const isWin = item.status === 'W';
+        const barColor = isWin ? 'bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.4)]' : 'bg-rose-400 shadow-[0_0_12px_rgba(248,113,113,0.4)]';
+        const labelColor = isWin ? 'text-emerald-400' : 'text-rose-400';
+        return `
+          <div class="flex-1 flex flex-col items-center h-full justify-end gap-1.5">
+            <span class="text-[11px] font-bold text-slate-200 tabular-nums">${item.score}</span>
+            <div class="w-full max-w-[34px] h-20 flex items-end justify-center">
+              <div class="perf-bar w-full rounded-t-md rounded-b-sm ${barColor}" style="height: ${pct}%"></div>
+            </div>
+            <span class="text-[11px] font-extrabold ${labelColor}">${item.status}</span>
+          </div>
+        `;
+      }).join('');
+
+      // 6. Hero Power List
+      const hpEl = document.getElementById('hero-power-list');
+      hpEl.innerHTML = state.heroPower.map(hero => `
+        <div class="flex items-center justify-between bg-black/20 rounded-xl px-3 py-2 border border-white/5 hover:border-pink-400/30 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-br ${hero.color} flex items-center justify-center text-xs font-extrabold text-white shadow shrink-0">
+              ${hero.name ? hero.name[0].toUpperCase() : '?'}
+            </div>
+            <span class="text-xs sm:text-sm font-bold text-white truncate">${hero.name}</span>
+          </div>
+          <span class="text-xs sm:text-sm font-extrabold magenta-glow tabular-nums">${hero.power}</span>
+        </div>
+      `).join('');
+
+      applyCardVisibility();
+    }
+
+    function applyCardVisibility() {
+      const mode = document.getElementById('layout-mode-select').value;
+      const grid = document.getElementById('overlay-grid');
+      const stage = document.getElementById('overlay-stage');
+
+      const allIds = ['card-identity', 'card-performance', 'card-modestats', 'card-ultimate', 'card-recent', 'card-heropower'];
+
+      if (mode === 'grid') {
+        stage.classList.remove('single-focus-wrapper');
+        grid.className = 'max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start';
+        allIds.forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.toggle('hidden', !state.visibleCards[id]);
+        });
+      } else {
+        stage.classList.add('single-focus-wrapper');
+        grid.className = 'w-full flex items-center justify-center';
+        allIds.forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.toggle('hidden', id !== mode);
+        });
+      }
+    }
+
+    function populateInputs() {
+      document.getElementById('inp-name').value = state.name;
+      document.getElementById('inp-initial').value = state.initial;
+      document.getElementById('inp-avatar-url').value = state.avatarUrl;
+      document.getElementById('inp-idserver').value = state.idServer;
+      document.getElementById('inp-level').value = state.level;
+      document.getElementById('inp-rank').value = state.rank;
+      document.getElementById('inp-star').value = state.star;
+      document.getElementById('inp-kill').value = state.kill;
+      document.getElementById('inp-death').value = state.death;
+      document.getElementById('inp-assist').value = state.assist;
+      document.getElementById('inp-mvp').value = state.mvp;
+      document.getElementById('inp-win').value = state.win;
+      document.getElementById('inp-lose').value = state.lose;
+      document.getElementById('inp-ult-wr').value = state.ultWr;
+      document.getElementById('inp-ranked-wr').value = state.rankedWr;
+      document.getElementById('inp-ranked-matches').value = state.rankedMatches;
+      document.getElementById('inp-classic-wr').value = state.classicWr;
+      document.getElementById('inp-classic-m').value = state.classicMatches;
+      document.getElementById('inp-brawl-wr').value = state.brawlWr;
+      document.getElementById('inp-brawl-m').value = state.brawlMatches;
+
+      // Recent inputs
+      const rWrap = document.getElementById('recent-inputs-wrap');
+      rWrap.innerHTML = state.recent.map((r, i) => `
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] text-slate-400 w-10">M${i+1}</span>
+          <input type="number" step="0.1" value="${r.score}" oninput="updateRecent(${i}, 'score', this.value)" class="flex-1 rounded bg-black/40 border border-white/15 px-2 py-1 text-xs text-white" />
+          <select onchange="updateRecent(${i}, 'status', this.value)" class="w-16 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white">
+            <option value="W" ${r.status === 'W' ? 'selected' : ''}>W</option>
+            <option value="L" ${r.status === 'L' ? 'selected' : ''}>L</option>
+          </select>
+        </div>
+      `).join('');
+
+      // Hero Power inputs
+      const hWrap = document.getElementById('heropower-inputs-wrap');
+      hWrap.innerHTML = state.heroPower.map((h, i) => `
+        <div class="flex items-center gap-2">
+          <input type="text" value="${h.name}" oninput="updateHeroPower(${i}, 'name', this.value)" class="flex-1 rounded bg-black/40 border border-white/15 px-2 py-1 text-xs text-white" />
+          <input type="number" value="${h.power}" oninput="updateHeroPower(${i}, 'power', this.value)" class="w-20 rounded bg-black/40 border border-white/15 px-2 py-1 text-xs text-white" />
+        </div>
+      `).join('');
+    }
+
+    function bindInputListeners() {
+      const map = [
+        ['inp-name', 'name'],
+        ['inp-initial', 'initial'],
+        ['inp-avatar-url', 'avatarUrl'],
+        ['inp-idserver', 'idServer'],
+        ['inp-level', 'level'],
+        ['inp-rank', 'rank'],
+        ['inp-star', 'star'],
+        ['inp-kill', 'kill'],
+        ['inp-death', 'death'],
+        ['inp-assist', 'assist'],
+        ['inp-mvp', 'mvp'],
+        ['inp-win', 'win'],
+        ['inp-lose', 'lose'],
+        ['inp-ult-wr', 'ultWr'],
+        ['inp-ranked-wr', 'rankedWr'],
+        ['inp-ranked-matches', 'rankedMatches'],
+        ['inp-classic-wr', 'classicWr'],
+        ['inp-classic-m', 'classicMatches'],
+        ['inp-brawl-wr', 'brawlWr'],
+        ['inp-brawl-m', 'brawlMatches']
+      ];
+
+      map.forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) {
+          el.addEventListener('input', (e) => {
+            state[key] = e.target.value;
+            saveData();
+            renderOverlay();
+          });
+        }
+      });
+
+      document.querySelectorAll('[data-card-toggle]').forEach(cb => {
+        const cardId = cb.getAttribute('data-card-toggle');
+        cb.checked = !!state.visibleCards[cardId];
+        cb.addEventListener('change', (e) => {
+          state.visibleCards[cardId] = e.target.checked;
+          saveData();
+          applyCardVisibility();
+        });
+      });
+    }
+
+    function updateRecent(idx, field, val) {
+      state.recent[idx][field] = val;
+      saveData();
+      renderOverlay();
+    }
+
+    function updateHeroPower(idx, field, val) {
+      state.heroPower[idx][field] = val;
+      saveData();
+      renderOverlay();
+    }
+
+    function toggleDrawer() {
+      drawerOpen = !drawerOpen;
+      const drawer = document.getElementById('control-drawer');
+      drawer.classList.toggle('translate-x-full', !drawerOpen);
+    }
+
+    function setBgMode(mode) {
+      document.body.classList.remove('preview-transparent', 'obs-transparent');
+      if (mode === 'preview') {
+        document.body.classList.add('preview-transparent');
+        showToast('Mode Preview Transparan (Kotak Abu)');
+      } else if (mode === 'obs') {
+        document.body.classList.add('obs-transparent');
+        showToast('Mode OBS Transparan Penuh Aktif');
+      } else {
+        showToast('Background Normal (Dark Plum)');
+      }
+    }
+
+    function changeLayoutMode(val) {
+      applyCardVisibility();
+      if (val !== 'grid') {
+        showToast('Mode Fokus 1 Kartu aktif untuk OBS Browser Source');
+      }
+    }
+
+    function toggleHideUI() {
+      const isHidden = document.body.classList.toggle('ui-hidden');
+      if (isHidden) {
+        drawerOpen = false;
+        document.getElementById('control-drawer').classList.add('translate-x-full');
+      } else {
+        showToast('UI ditampilkan kembali');
+      }
+    }
+
+    function resetDefaultData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      populateInputs();
+      renderOverlay();
+      showToast('Data dikembalikan ke default');
+    }
+
+    // Shortcut keyboard 'H' untuk sembunyikan/tampilkan UI
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key.toLowerCase() === 'h') {
+        toggleHideUI();
+      }
+    });
+
+    // Inisialisasi
+    window.addEventListener('DOMContentLoaded', () => {
+      populateInputs();
+      bindInputListeners();
+      renderOverlay();
+    });
   </script>
 </body>
 </html>
+```
