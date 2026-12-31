@@ -4,31 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MOverlay Blue - Live Overlay</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap)" rel="stylesheet">
   <style>
     :root {
-      --blue-dark: #061326;
-      --blue-mid: #0d264a;
-      --blue-light: #12386e;
-      --accent-blue: #38bdf8;
-      --accent-cyan: #22d3ee;
-      --accent-gold: #f5c451;
+      --bg-a: #0e3566;
+      --bg-b: #07172e;
+      --bg-c: #040c18;
+      --card-a: #0a1c38;
+      --card-b: #123463;
+      --border: rgba(56, 189, 248, 0.3);
+      --sky: #38bdf8;
+      --gold: #f5c451;
+      --green: #34d399;
+      --red: #f87171;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
     * { box-sizing: border-box; }
+    svg { max-width: 100%; height: auto; display: block; }
+    img { max-width: 100%; display: block; }
 
     body {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
       margin: 0;
       padding: 0;
-      color: #f8fafc;
-      background: radial-gradient(circle at top right, #0e3566 0%, #07172e 45%, #040c18 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, var(--bg-a) 0%, var(--bg-b) 48%, var(--bg-c) 100%);
       min-height: 100vh;
       overflow-x: hidden;
-      transition: background 0.25s ease;
     }
 
     body.preview-transparent {
@@ -39,7 +42,7 @@
         linear-gradient(45deg, transparent 75%, #232a36 75%),
         linear-gradient(-45deg, transparent 75%, #232a36 75%);
       background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
     }
 
     body.obs-transparent {
@@ -47,475 +50,443 @@
       background-image: none !important;
     }
 
-    .ml-card {
-      background: linear-gradient(135deg, rgba(10, 28, 56, 0.96) 0%, rgba(18, 52, 99, 0.94) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+    .top-bar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 40;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
-    .ml-card-dark {
-      background: linear-gradient(145deg, rgba(7, 19, 38, 0.96) 0%, rgba(12, 34, 66, 0.94) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(10, 34, 66, 0.92);
+      color: #e0f2fe;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .gold-glow {
-      color: var(--accent-gold);
-      text-shadow: 0 0 18px rgba(245, 196, 81, 0.35);
-    }
-
-    .blue-glow {
-      color: var(--accent-blue);
-      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
-    }
-
-    .custom-scroll::-webkit-scrollbar { width: 6px; }
-    .custom-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 999px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
-    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.75); }
-
-    .perf-bar { transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease; }
-
-    .progress-ring-circle {
-      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
-    }
-
-    /* Running Text / Marquee */
-    .marquee-wrap {
+    .btn-primary {
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      border-color: rgba(125, 211, 252, 0.5);
+      color: #fff;
       width: 100%;
-      background: linear-gradient(90deg, #061830 0%, #0e386d 50%, #061830 100%);
-      border-top: 2px solid #38bdf8;
-      border-bottom: 2px solid #38bdf8;
-      padding: 10px 0;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      border-radius: 12px;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+      justify-content: center;
     }
 
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      animation: scroll-left 18s linear infinite;
+    .hint-pill {
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11px;
     }
 
-    .marquee-content {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      padding-right: 24px;
-      white-space: nowrap;
-      font-size: 13px;
+    .hint-pill kbd {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--sky);
+      padding: 1px 6px;
+      border-radius: 5px;
       font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #ffffff;
-      text-transform: uppercase;
     }
 
-    .marquee-badge {
-      background: #f5c451;
-      color: #061326;
-      padding: 2px 10px;
+    .stage {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 64px 16px 32px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(10, 28, 56, 0.96), rgba(18, 52, 99, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-full { grid-column: 1 / -1; }
+    .hidden { display: none !important; }
+
+    .identity { display: flex; align-items: center; gap: 14px; }
+    .avatar {
+      width: 58px;
+      height: 58px;
       border-radius: 999px;
+      flex: 0 0 58px;
+      background: linear-gradient(135deg, #7dd3fc, #0284c7);
+      border: 2px solid rgba(186, 230, 253, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #061326;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .name { margin: 0; font-size: 18px; font-weight: 900; text-transform: uppercase; }
+    .sub { margin: 3px 0 0; font-size: 12px; color: #bae6fd; }
+
+    .center { text-align: center; }
+    .label-xs { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #7dd3fc; font-weight: 700; }
+    .kda-big { font-size: 28px; font-weight: 900; color: var(--gold); margin: 4px 0 12px; }
+
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .stat-num { font-size: 14px; font-weight: 800; }
+    .stat-lbl { font-size: 10px; color: var(--muted); }
+
+    .mode-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .ring-wrap { position: relative; width: 58px; height: 58px; flex: 0 0 58px; }
+    .ring-svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+    .ring-text {
+      position: inset 0;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 12px;
       font-weight: 900;
     }
 
-    @keyframes scroll-left {
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .mini-box { background: rgba(0,0,0,0.22); border-radius: 10px; padding: 8px; }
+
+    .ult-head { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .ult-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .star-badge {
+      width: 40px; height: 40px; flex: 0 0 40px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .star-icon { width: 20px; height: 20px; fill: var(--gold); }
+    .win-lose { display: flex; gap: 12px; text-align: right; font-size: 12px; font-weight: 800; }
+    .win { color: var(--green); }
+    .lose { color: var(--red); }
+
+    .hist-item, .hp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      height: 128px;
+      padding-top: 16px;
+    }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-track { width: 100%; max-width: 34px; height: 76px; display: flex; align-items: flex-end; }
+    .bar-fill { width: 100%; border-radius: 6px 6px 2px 2px; min-height: 14px; }
+
+    /* Marquee */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 2px solid var(--sky);
+      border-bottom: 2px solid var(--sky);
+      border-radius: 10px;
+      background: linear-gradient(90deg, #061830, #0e386d, #061830);
+      padding: 10px 0;
+    }
+    .marquee-track { display: flex; width: max-content; animation: jalan 18s linear infinite; }
+    .marquee-item {
+      white-space: nowrap;
+      padding-right: 28px;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .marquee-tag { color: var(--sky); }
+    .marquee-badge {
+      background: var(--gold);
+      color: #061326;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    @keyframes jalan {
       0% { transform: translateX(0); }
       100% { transform: translateX(-50%); }
     }
 
-    body.ui-hidden #control-drawer,
-    body.ui-hidden #top-hint-bar {
-      display: none !important;
+    /* Drawer */
+    .drawer {
+      position: fixed;
+      top: 0; right: 0;
+      width: min(380px, 100vw);
+      height: 100vh;
+      background: #061326;
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      padding: 16px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
     }
-
-    .single-focus-wrapper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
+    .drawer.open { transform: translateX(0); }
+    .section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .section-title { font-size: 11px; font-weight: 800; color: #7dd3fc; text-transform: uppercase; margin-bottom: 8px; }
+    .inp, select {
       width: 100%;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      margin-top: 4px;
     }
-    .single-focus-wrapper .overlay-item {
-      width: 100%;
-      max-width: 520px;
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #0d264a; border: 1px solid var(--sky); color: #fff;
+      padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; z-index: 100;
     }
-
-    @media (max-width: 640px) {
-      .marquee-content {
-        font-size: 12px;
-        gap: 16px;
-        padding-right: 16px;
-      }
-    }
+    body.ui-hidden .top-bar, body.ui-hidden .drawer { display: none !important; }
   </style>
 </head>
 <body>
-
-  <!-- Tombol Panel Kontrol -->
-  <div id="top-hint-bar" class="fixed top-3 left-3 z-40 flex items-center gap-2">
-    <button id="toggle-drawer-btn" onclick="toggleDrawer()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0a2242]/90 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 hover:text-white transition shadow-lg backdrop-blur-md text-xs font-semibold cursor-pointer">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-      </svg>
-      <span>Panel Kontrol</span>
-    </button>
-    <div class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-[11px] text-slate-300 backdrop-blur-md">
-      <span>Tekan</span>
-      <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-sky-300 font-bold">H</kbd>
-      <span>untuk Hide/Show UI (OBS)</span>
-    </div>
+  <div class="top-bar">
+    <button class="btn" onclick="toggleDrawer()">Panel Kontrol</button>
+    <div class="hint-pill">Tekan <kbd>H</kbd> Hide/Show UI</div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-xl bg-[#0d264a]/95 border border-sky-400/40 text-xs font-semibold text-sky-100 shadow-2xl backdrop-blur-md"></div>
+  <div id="toast" class="toast hidden"></div>
 
-  <!-- AREA UTAMA OVERLAY -->
-  <main id="overlay-stage" class="w-full min-h-screen p-4 sm:p-8 pt-16 sm:pt-16 transition-all duration-300">
-    <div id="overlay-grid" class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
-
-      <!-- 1. IDENTITY CARD -->
-      <div id="card-identity" class="overlay-item ml-card rounded-2xl p-4 sm:p-5 flex items-center gap-4">
-        <div class="relative shrink-0">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-sky-300 via-blue-400 to-cyan-400 flex items-center justify-center shadow-lg shadow-sky-500/25 overflow-hidden border-2 border-sky-200/70">
-            <span id="id-avatar-initial" class="text-2xl sm:text-3xl font-extrabold text-[#061326]">I</span>
-            <img id="id-avatar-img" src="" alt="Avatar" class="w-full h-full object-cover hidden" onerror="this.classList.add('hidden'); document.getElementById('id-avatar-initial').classList.remove('hidden');" />
+  <main class="stage">
+    <div id="grid" class="grid">
+      <div id="card-identity" class="card">
+        <div class="identity">
+          <div class="avatar">
+            <span id="id-init">I</span>
+            <img id="id-img" src="" alt="Avatar" class="hidden" onload="this.classList.remove('hidden'); document.getElementById('id-init').classList.add('hidden');" onerror="this.classList.add('hidden'); document.getElementById('id-init').classList.remove('hidden');" />
           </div>
-        </div>
-        <div class="min-w-0 flex-1">
-          <h2 id="id-name-display" class="text-base sm:text-lg font-extrabold tracking-wide text-white uppercase truncate">INI MATA KIRIKU</h2>
-          <p id="id-server-display" class="text-[11px] sm:text-xs text-sky-100/75 font-medium mt-0.5 truncate">56152097 (2090)</p>
-          <p id="id-rank-display" class="text-[11px] sm:text-xs text-sky-200/95 font-semibold mt-0.5 truncate">Level 127 • Mythic V</p>
-        </div>
-      </div>
-
-      <!-- 2. PERFORMANCE CARD -->
-      <div id="card-performance" class="overlay-item ml-card-dark rounded-2xl p-4 sm:p-5 text-center">
-        <div class="text-[10px] tracking-[0.2em] uppercase text-sky-200/60 font-semibold mb-1">AVERAGE KDA</div>
-        <div id="perf-kda-display" class="text-2xl sm:text-3xl font-extrabold gold-glow tracking-tight mb-4">8.3/5.6/12.1</div>
-        <div class="grid grid-cols-4 gap-2 pt-3 border-t border-white/10">
-          <div class="flex flex-col">
-            <span class="text-[10px] text-slate-400 font-medium">Kill</span>
-            <span id="perf-kill-display" class="text-sm sm:text-base font-bold text-white mt-0.5">8.3</span>
-          </div>
-          <div class="flex flex-col">
-            <span class="text-[10px] text-slate-400 font-medium">Death</span>
-            <span id="perf-death-display" class="text-sm sm:text-base font-bold text-white mt-0.5">5.6</span>
-          </div>
-          <div class="flex flex-col">
-            <span class="text-[10px] text-slate-400 font-medium">Assist</span>
-            <span id="perf-assist-display" class="text-sm sm:text-base font-bold text-white mt-0.5">12.1</span>
-          </div>
-          <div class="flex flex-col">
-            <span class="text-[10px] text-slate-400 font-medium">MVP</span>
-            <span id="perf-mvp-display" class="text-sm sm:text-base font-bold text-amber-300 mt-0.5">972</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. MODE STATS CARD -->
-      <div id="card-modestats" class="overlay-item ml-card rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center gap-1.5 mb-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
-          <span class="text-[10px] tracking-[0.18em] uppercase text-sky-200/75 font-semibold">MODE STATS</span>
-        </div>
-        <div class="flex items-center justify-between gap-4 bg-black/25 rounded-xl p-3 border border-white/5">
           <div>
-            <div class="text-lg sm:text-xl font-extrabold text-white leading-tight">Ranked</div>
-            <div id="mode-ranked-matches-display" class="text-xs text-sky-100/65 font-medium mt-0.5">4,784 matches</div>
+            <h2 id="id-name" class="name">INI MATA KIRIKU</h2>
+            <p id="id-server" class="sub">56152097 (2090)</p>
+            <p id="id-rank" class="sub">Level 127 • Mythic V</p>
           </div>
-          <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
-            <svg class="w-14 h-14" viewBox="0 0 60 60">
-              <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5" />
-              <circle id="mode-ring-circle" class="progress-ring-circle" cx="30" cy="30" r="24" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.796" stroke-dashoffset="64.84" />
+        </div>
+      </div>
+
+      <div id="card-performance" class="card center">
+        <div class="label-xs">AVERAGE KDA</div>
+        <div id="perf-kda" class="kda-big">8.3/5.6/12.1</div>
+        <div class="row-4">
+          <div><div class="stat-lbl">Kill</div><div id="perf-kill" class="stat-num">8.3</div></div>
+          <div><div class="stat-lbl">Death</div><div id="perf-death" class="stat-num">5.6</div></div>
+          <div><div class="stat-lbl">Assist</div><div id="perf-assist" class="stat-num">12.1</div></div>
+          <div><div class="stat-lbl">MVP</div><div id="perf-mvp" class="stat-num" style="color:var(--gold)">972</div></div>
+        </div>
+      </div>
+
+      <div id="card-modestats" class="card">
+        <div class="label-xs">MODE STATS</div>
+        <div class="mode-box">
+          <div>
+            <div style="font-size:18px;font-weight:900">Ranked</div>
+            <div id="mode-rm" class="sub">4,784 matches</div>
+          </div>
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="5" />
+              <circle id="mode-ring" cx="30" cy="30" r="24" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="64.8" />
             </svg>
-            <span id="mode-ranked-wr-display" class="absolute text-xs font-extrabold text-white">57%</span>
+            <div id="mode-rwr" class="ring-text">57%</div>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-2 mt-3 pt-2 border-t border-white/10">
-          <div class="bg-black/20 rounded-xl p-2">
-            <div class="text-[10px] text-sky-100/75 font-medium">Classic</div>
-            <div id="mode-classic-wr-display" class="text-sm font-extrabold text-white">60%</div>
-            <div id="mode-classic-matches-display" class="text-[9px] text-sky-100/50 truncate">1,811 Matches</div>
-          </div>
-          <div class="bg-black/20 rounded-xl p-2">
-            <div class="text-[10px] text-sky-100/75 font-medium">Brawl</div>
-            <div id="mode-brawl-wr-display" class="text-sm font-extrabold text-white">59%</div>
-            <div id="mode-brawl-matches-display" class="text-[9px] text-sky-100/50 truncate">195 Matches</div>
-          </div>
-          <div class="bg-black/20 rounded-xl p-2">
-            <div class="text-[10px] text-sky-100/75 font-medium">Vs_ai</div>
-            <div id="mode-ai-wr-display" class="text-sm font-extrabold text-white">51%</div>
-            <div id="mode-ai-matches-display" class="text-[9px] text-sky-100/50 truncate">110 Matches</div>
-          </div>
+        <div class="row-3">
+          <div class="mini-box"><div class="stat-lbl">Classic</div><div id="m-cwr" class="stat-num">60%</div><div id="m-cm" class="stat-lbl">1,811 Matches</div></div>
+          <div class="mini-box"><div class="stat-lbl">Brawl</div><div id="m-bwr" class="stat-num">59%</div><div id="m-bm" class="stat-lbl">195 Matches</div></div>
+          <div class="mini-box"><div class="stat-lbl">Vs_ai</div><div id="m-awr" class="stat-num">51%</div><div id="m-am" class="stat-lbl">110 Matches</div></div>
         </div>
       </div>
 
-      <!-- 4. ULTIMATE CARD -->
-      <div id="card-ultimate" class="overlay-item ml-card rounded-2xl p-4 sm:p-5">
-        <div class="flex items-start justify-between gap-2 pb-3 border-b border-white/10">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400/25 via-blue-500/25 to-indigo-800/40 border border-sky-300/40 flex items-center justify-center shrink-0">
-              <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" />
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <div id="ult-name-display" class="text-sm font-extrabold text-white uppercase truncate">INI MATA KIRIKU</div>
-              <div class="flex items-center gap-1.5 text-[11px] text-sky-100/80 mt-0.5">
-                <span id="ult-rank-display">Mythic V</span>
-                <span class="text-amber-300 font-bold" id="ult-star-display">★ 1</span>
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2.5 text-right shrink-0">
-            <div>
-              <div class="text-[9px] tracking-wider uppercase text-emerald-300 font-bold">WIN</div>
-              <div id="ult-win-display" class="text-xs font-extrabold text-white">3974</div>
+      <div id="card-ultimate" class="card">
+        <div class="ult-head">
+          <div class="ult-left">
+            <div class="star-badge">
+              <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z"/></svg>
             </div>
             <div>
-              <div class="text-[9px] tracking-wider uppercase text-rose-300 font-bold">LOSE</div>
-              <div id="ult-lose-display" class="text-xs font-extrabold text-white">2952</div>
+              <div id="ult-name" style="font-size:14px;font-weight:900">INI MATA KIRIKU</div>
+              <div class="sub"><span id="ult-rank">Mythic V</span> • <span id="ult-star" style="color:var(--gold)">★ 1</span></div>
             </div>
           </div>
-        </div>
-
-        <div class="grid grid-cols-4 gap-2 py-3 text-center border-b border-white/10">
-          <div>
-            <div class="text-[9px] text-sky-100/60">Win rate</div>
-            <div id="ult-wr-display" class="text-xs font-extrabold text-white mt-0.5">57.38%</div>
-          </div>
-          <div>
-            <div class="text-[9px] text-sky-100/60">Matches</div>
-            <div id="ult-matches-display" class="text-xs font-extrabold text-white mt-0.5">6926</div>
-          </div>
-          <div>
-            <div class="text-[9px] text-sky-100/60">KDA</div>
-            <div id="ult-kda-display" class="text-xs font-extrabold gold-glow mt-0.5">8.3/5.6/12.1</div>
-          </div>
-          <div>
-            <div class="text-[9px] text-sky-100/60">MVP</div>
-            <div id="ult-mvp-display" class="text-xs font-extrabold text-amber-300 mt-0.5">972</div>
+          <div class="win-lose">
+            <div><div class="win">WIN</div><div id="ult-win">3974</div></div>
+            <div><div class="lose">LOSE</div><div id="ult-lose">2952</div></div>
           </div>
         </div>
-
-        <div id="ult-history-list" class="mt-3 space-y-1.5"></div>
+        <div class="row-4 center" style="border-top:none;padding-top:10px">
+          <div><div class="stat-lbl">Win rate</div><div id="ult-wr" class="stat-num">57.38%</div></div>
+          <div><div class="stat-lbl">Matches</div><div id="ult-matches" class="stat-num">6926</div></div>
+          <div><div class="stat-lbl">KDA</div><div id="ult-kda" class="stat-num" style="color:var(--gold)">8.3/5.6/12.1</div></div>
+          <div><div class="stat-lbl">MVP</div><div id="ult-mvp" class="stat-num" style="color:var(--gold)">972</div></div>
+        </div>
+        <div id="ult-history"></div>
       </div>
 
-      <!-- 5. RECENT PERFORMANCE CARD -->
-      <div id="card-recent" class="overlay-item ml-card-dark rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-sm sm:text-base font-extrabold text-sky-200 tracking-wide">Recent Performance</h3>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-semibold border border-sky-400/25">Last 5</span>
-        </div>
-        <div id="recent-chart-container" class="flex items-end justify-between gap-2 h-36 pt-5 pb-1 px-1"></div>
+      <div id="card-recent" class="card">
+        <div class="label-xs">Recent Performance</div>
+        <div id="recent-bars" class="bars"></div>
       </div>
 
-      <!-- 6. HERO POWER LIST CARD -->
-      <div id="card-heropower" class="overlay-item ml-card rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm sm:text-base font-extrabold text-white tracking-wide">Hero Power</h3>
-          <span class="text-[10px] text-sky-200/65 font-medium uppercase tracking-wider">Top 5</span>
-        </div>
-        <div id="hero-power-list" class="space-y-2"></div>
+      <div id="card-heropower" class="card">
+        <div class="label-xs">Hero Power (Top 5)</div>
+        <div id="hp-list"></div>
       </div>
 
-      <!-- 7. RUNNING TEXT / PROMO BANNER -->
-      <div id="card-marquee" class="overlay-item ml-card-dark rounded-2xl p-3 sm:p-4 md:col-span-2 lg:col-span-3">
+      <div id="card-marquee" class="card card-full">
         <div class="marquee-wrap">
           <div id="marquee-track" class="marquee-track">
-            <div class="marquee-content">
-              <span class="text-sky-300">TOP UP GAMES</span>
-              <span id="marquee-text-a">MLBB FF PUBG/KOIN TIKTOK/GAMES PC DANA GOPAY</span>
-              <span id="marquee-brand-a" class="marquee-badge">diamondaja.com</span>
-            </div>
-            <div class="marquee-content">
-              <span class="text-sky-300">TOP UP GAMES</span>
-              <span id="marquee-text-b">MLBB FF PUBG/KOIN TIKTOK/GAMES PC DANA GOPAY</span>
-              <span id="marquee-brand-b" class="marquee-badge">diamondaja.com</span>
-            </div>
+            <div class="marquee-item"><span class="marquee-tag">TOP UP GAMES</span><span id="mq-a">MLBB FF PUBG/KOIN TIKTOK/GAMES PC DANA GOPAY</span><span id="mq-ba" class="marquee-badge">diamondaja.com</span></div>
+            <div class="marquee-item"><span class="marquee-tag">TOP UP GAMES</span><span id="mq-b">MLBB FF PUBG/KOIN TIKTOK/GAMES PC DANA GOPAY</span><span id="mq-bb" class="marquee-badge">diamondaja.com</span></div>
           </div>
         </div>
       </div>
-
     </div>
   </main>
 
-  <!-- PANEL KONTROL -->
-  <aside id="control-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[390px] bg-[#061326]/96 border-l border-sky-400/25 shadow-2xl backdrop-blur-xl z-50 flex flex-col transform translate-x-full transition-transform duration-300">
-    <div class="flex items-center justify-between p-4 border-b border-white/10">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center font-extrabold text-sm text-white shadow">M</div>
-        <div>
-          <div class="text-sm font-extrabold text-white leading-none">MOverlay Blue</div>
-          <div class="text-[10px] text-sky-200/70 mt-1">OBS & TikTok Live Controller</div>
-        </div>
+  <aside id="drawer" class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <strong>MOverlay Blue Studio</strong>
+      <button class="btn" onclick="toggleDrawer()">Tutup</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Tampilan & OBS</div>
+      <div class="two-col">
+        <button class="btn" onclick="setBg('preview')">Preview Kotak</button>
+        <button class="btn" onclick="setBg('obs')">Transparan OBS</button>
       </div>
-      <button onclick="toggleDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Tutup Panel">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-        </svg>
-      </button>
+      <button class="btn" style="width:100%;margin-top:8px" onclick="setBg('normal')">Background Normal</button>
+      <label class="stat-lbl" style="display:block;margin-top:8px">Fokus Layout</label>
+      <select id="layout-select" onchange="applyVisibility()">
+        <option value="grid">Grid (Semua)</option>
+        <option value="card-identity">Identity</option>
+        <option value="card-performance">Performance</option>
+        <option value="card-modestats">Mode Stats</option>
+        <option value="card-ultimate">Ultimate</option>
+        <option value="card-recent">Recent Performance</option>
+        <option value="card-heropower">Hero Power</option>
+        <option value="card-marquee">Running Text</option>
+      </select>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="toggleHideUI()">Hide / Show UI (H)</button>
     </div>
 
-    <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-5">
-      <section class="bg-white/5 rounded-xl p-3.5 border border-white/10 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Pengaturan OBS & Tampilan</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="setBgMode('preview')" class="px-3 py-2 rounded-lg text-[11px] font-semibold border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10 transition cursor-pointer">Preview Kotak</button>
-          <button onclick="setBgMode('obs')" class="px-3 py-2 rounded-lg text-[11px] font-semibold border border-sky-400/40 bg-sky-500/20 text-sky-100 hover:bg-sky-500/35 transition cursor-pointer">Transparan OBS</button>
-        </div>
-        <button onclick="setBgMode('normal')" class="w-full px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-white/10 bg-black/30 text-slate-300 hover:bg-white/10 transition cursor-pointer">Background Normal (Deep Blue)</button>
-
-        <div class="pt-2 border-t border-white/10">
-          <label class="block text-[11px] text-slate-300 font-semibold mb-1.5">Mode Layout (Grid / Single Focus)</label>
-          <select id="layout-mode-select" onchange="changeLayoutMode(this.value)" class="w-full rounded-lg bg-[#0b2140] border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
-            <option value="grid">Grid (Semua Kartu Aktif)</option>
-            <option value="card-identity">Fokus 1: Identity</option>
-            <option value="card-performance">Fokus 2: Performance</option>
-            <option value="card-modestats">Fokus 3: Mode Stats</option>
-            <option value="card-ultimate">Fokus 4: Ultimate</option>
-            <option value="card-recent">Fokus 5: Recent Performance</option>
-            <option value="card-heropower">Fokus 6: Hero Power List</option>
-            <option value="card-marquee">Fokus 7: Running Text Promo</option>
-          </select>
-        </div>
-
-        <button onclick="toggleHideUI()" class="w-full py-2 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 hover:opacity-90 text-white text-xs font-bold shadow-lg transition cursor-pointer">
-          Sembunyikan Semua UI (Shortcut: H)
-        </button>
-      </section>
-
-      <section class="bg-white/5 rounded-xl p-3.5 border border-white/10">
-        <div class="text-xs font-bold uppercase tracking-wider text-sky-300 mb-2.5">Tampilkan / Sembunyikan Kartu</div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-identity" class="accent-sky-400"> Identity</label>
-          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-performance" class="accent-sky-400"> Performance</label>
-          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-modestats" class="accent-sky-400"> Mode Stats</label>
-          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-ultimate" class="accent-sky-400"> Ultimate</label>
-          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-recent" class="accent-sky-400"> Recent Perf</label>
-          <label class="flex items-center gap-2 cursor-pointer text-slate-200"><input type="checkbox" checked data-card-toggle="card-heropower" class="accent-sky-400"> Hero Power</label>
-          <label class="flex items-center gap-2 cursor-pointer text-slate-200 col-span-2"><input type="checkbox" checked data-card-toggle="card-marquee" class="accent-sky-400"> Running Text Promo</label>
-        </div>
-      </section>
-
-      <section class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Editor Data Real-time</div>
-          <button onclick="resetDefaultData()" class="text-[10px] text-rose-300 hover:underline cursor-pointer">Reset Default</button>
-        </div>
-
-        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2.5">
-          <div class="text-[11px] font-bold text-white">1. Identity & Ultimate Header</div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-slate-400">Nama Akun</label>
-              <input id="inp-name" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400">Inisial Avatar</label>
-              <input id="inp-initial" type="text" maxlength="2" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
-            </div>
-          </div>
-          <div>
-            <label class="text-[10px] text-slate-400">URL Gambar Avatar (Opsional)</label>
-            <input id="inp-avatar-url" type="text" placeholder="https://..." class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-slate-400">ID Server</label>
-              <input id="inp-idserver" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400">Level</label>
-              <input id="inp-level" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-slate-400">Rank</label>
-              <input id="inp-rank" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400">Bintang (★)</label>
-              <input id="inp-star" type="number" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" />
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2.5">
-          <div class="text-[11px] font-bold text-white">2. Performance & Ultimate Stats</div>
-          <div class="grid grid-cols-4 gap-2">
-            <div><label class="text-[10px] text-slate-400">Kill</label><input id="inp-kill" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" /></div>
-            <div><label class="text-[10px] text-slate-400">Death</label><input id="inp-death" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" /></div>
-            <div><label class="text-[10px] text-slate-400">Assist</label><input id="inp-assist" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" /></div>
-            <div><label class="text-[10px] text-slate-400">MVP</label><input id="inp-mvp" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" /></div>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div><label class="text-[10px] text-slate-400">Win</label><input id="inp-win" type="number" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" /></div>
-            <div><label class="text-[10px] text-slate-400">Lose</label><input id="inp-lose" type="number" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" /></div>
-            <div><label class="text-[10px] text-slate-400">Winrate %</label><input id="inp-ult-wr" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" /></div>
-          </div>
-        </div>
-
-        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2.5">
-          <div class="text-[11px] font-bold text-white">3. Mode Stats</div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[10px] text-slate-400">Ranked WR (%)</label><input id="inp-ranked-wr" type="number" min="0" max="100" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" /></div>
-            <div><label class="text-[10px] text-slate-400">Ranked Matches</label><input id="inp-ranked-matches" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2 py-1.5 text-xs text-white" /></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-slate-400">Classic WR / Match</label>
-              <div class="flex gap-1 mt-0.5">
-                <input id="inp-classic-wr" type="text" class="w-1/2 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white" />
-                <input id="inp-classic-m" type="text" class="w-1/2 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white" />
-              </div>
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400">Brawl WR / Match</label>
-              <div class="flex gap-1 mt-0.5">
-                <input id="inp-brawl-wr" type="text" class="w-1/2 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white" />
-                <input id="inp-brawl-m" type="text" class="w-1/2 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2">
-          <div class="text-[11px] font-bold text-white">5. Recent Performance (5 Match)</div>
-          <div id="recent-inputs-wrap" class="space-y-1.5"></div>
-        </div>
-
-        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2">
-          <div class="text-[11px] font-bold text-white">6. Hero Power List (Top 5)</div>
-          <div id="heropower-inputs-wrap" class="space-y-1.5"></div>
-        </div>
-
-        <div class="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2">
-          <div class="text-[11px] font-bold text-white">7. Running Text Promo</div>
-          <div><label class="text-[10px] text-slate-400">Isi Teks Berjalan</label><input id="inp-marquee-text" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" /></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[10px] text-slate-400">Badge / Domain</label><input id="inp-marquee-brand" type="text" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" /></div>
-            <div><label class="text-[10px] text-slate-400">Kecepatan (detik)</label><input id="inp-marquee-speed" type="number" min="6" max="60" class="w-full mt-0.5 rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white" /></div>
-          </div>
-        </div>
-      </section>
+    <div class="section">
+      <div class="section-title">Toggle Kartu</div>
+      <div class="checks" id="checks-wrap"></div>
     </div>
+
+    <div class="section">
+      <div class="section-title">Edit Data</div>
+      <label class="stat-lbl">Nama</label><input id="inp-name" class="inp" />
+      <div class="two-col">
+        <div><label class="stat-lbl">Inisial</label><input id="inp-initial" class="inp" maxlength="2" /></div>
+        <div><label class="stat-lbl">Bintang</label><input id="inp-star" type="number" class="inp" /></div>
+      </div>
+      <label class="stat-lbl">Avatar URL</label><input id="inp-avatarUrl" class="inp" placeholder="https://..." />
+      <div class="two-col">
+        <div><label class="stat-lbl">ID Server</label><input id="inp-idServer" class="inp" /></div>
+        <div><label class="stat-lbl">Level</label><input id="inp-level" class="inp" /></div>
+      </div>
+      <label class="stat-lbl">Rank</label><input id="inp-rank" class="inp" />
+      <div class="two-col">
+        <div><label class="stat-lbl">Kill</label><input id="inp-kill" class="inp" /></div>
+        <div><label class="stat-lbl">Death</label><input id="inp-death" class="inp" /></div>
+      </div>
+      <div class="two-col">
+        <div><label class="stat-lbl">Assist</label><input id="inp-assist" class="inp" /></div>
+        <div><label class="stat-lbl">MVP</label><input id="inp-mvp" class="inp" /></div>
+      </div>
+      <div class="two-col">
+        <div><label class="stat-lbl">Win</label><input id="inp-win" type="number" class="inp" /></div>
+        <div><label class="stat-lbl">Lose</label><input id="inp-lose" type="number" class="inp" /></div>
+      </div>
+      <div class="two-col">
+        <div><label class="stat-lbl">Ranked WR %</label><input id="inp-rankedWr" type="number" class="inp" /></div>
+        <div><label class="stat-lbl">Ranked Match</label><input id="inp-rankedMatches" class="inp" /></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Running Text</div>
+      <label class="stat-lbl">Teks</label><input id="inp-marqueeText" class="inp" />
+      <div class="two-col">
+        <div><label class="stat-lbl">Brand</label><input id="inp-marqueeBrand" class="inp" /></div>
+        <div><label class="stat-lbl">Detik</label><input id="inp-marqueeSpeed" type="number" class="inp" /></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Recent (5 Match)</div>
+      <div id="recent-inputs"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Hero Power (Top 5)</div>
+      <div id="hp-inputs"></div>
+    </div>
+
+    <button class="btn" style="width:100%;color:#fca5a5" onclick="resetData()">Reset Default</button>
   </aside>
 
   <script>
-    const STORAGE_KEY = 'moverlay_blue_v1';
+    const STORAGE_KEY = 'moverlay_blue_css_v1';
+    const CARDS = [
+      ['card-identity', 'Identity'],
+      ['card-performance', 'Performance'],
+      ['card-modestats', 'Mode Stats'],
+      ['card-ultimate', 'Ultimate'],
+      ['card-recent', 'Recent Perf'],
+      ['card-heropower', 'Hero Power'],
+      ['card-marquee', 'Running Text']
+    ];
 
     const DEFAULT_DATA = {
       name: 'INI MATA KIRIKU',
@@ -525,28 +496,19 @@
       level: 'Level 127',
       rank: 'Mythic V',
       star: 1,
-      kill: '8.3',
-      death: '5.6',
-      assist: '12.1',
-      mvp: '972',
-      win: 3974,
-      lose: 2952,
-      ultWr: '57.38%',
-      rankedWr: 57,
-      rankedMatches: '4,784 matches',
-      classicWr: '60%',
-      classicMatches: '1,811 Matches',
-      brawlWr: '59%',
-      brawlMatches: '195 Matches',
-      aiWr: '51%',
-      aiMatches: '110 Matches',
+      kill: '8.3', death: '5.6', assist: '12.1', mvp: '972',
+      win: 3974, lose: 2952, ultWr: '57.38%',
+      rankedWr: 57, rankedMatches: '4,784 matches',
+      classicWr: '60%', classicMatches: '1,811 Matches',
+      brawlWr: '59%', brawlMatches: '195 Matches',
+      aiWr: '51%', aiMatches: '110 Matches',
       marqueeText: 'MLBB FF PUBG/KOIN TIKTOK/GAMES PC DANA GOPAY',
       marqueeBrand: 'diamondaja.com',
       marqueeSpeed: 18,
       history: [
-        { hero: 'Nolan', result: 'Victory', kda: '12/3/4', color: 'from-sky-500 to-blue-700' },
-        { hero: 'Lesley', result: 'Victory', kda: '18/5/6', color: 'from-cyan-500 to-sky-600' },
-        { hero: 'Harith', result: 'Victory', kda: '19/6/15', color: 'from-indigo-500 to-blue-600' }
+        { hero: 'Nolan', result: 'Victory', kda: '12/3/4' },
+        { hero: 'Lesley', result: 'Victory', kda: '18/5/6' },
+        { hero: 'Harith', result: 'Victory', kda: '19/6/15' }
       ],
       recent: [
         { score: 5.3, status: 'W' },
@@ -556,249 +518,155 @@
         { score: 3.1, status: 'W' }
       ],
       heroPower: [
-        { name: 'Zetian', power: 2868, color: 'from-sky-400 to-blue-600' },
-        { name: 'Nolan', power: 2781, color: 'from-cyan-400 to-indigo-600' },
-        { name: 'Rafaela', power: 2656, color: 'from-blue-400 to-sky-600' },
-        { name: 'Martis', power: 2623, color: 'from-indigo-400 to-blue-700' },
-        { name: 'Aamon', power: 2587, color: 'from-teal-400 to-sky-600' }
+        { name: 'Zetian', power: 2868 },
+        { name: 'Nolan', power: 2781 },
+        { name: 'Rafaela', power: 2656 },
+        { name: 'Martis', power: 2623 },
+        { name: 'Aamon', power: 2587 }
       ],
-      visibleCards: {
-        'card-identity': true,
-        'card-performance': true,
-        'card-modestats': true,
-        'card-ultimate': true,
-        'card-recent': true,
-        'card-heropower': true,
-        'card-marquee': true
-      }
+      visibleCards: Object.fromEntries(CARDS.map(([id]) => [id, true]))
     };
 
-    let state = loadData();
-    let drawerOpen = false;
+    let state = loadState();
 
-    function loadData() {
+    function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          return { ...DEFAULT_DATA, ...parsed, visibleCards: { ...DEFAULT_DATA.visibleCards, ...(parsed.visibleCards || {}) } };
-        }
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (s) return { ...DEFAULT_DATA, ...s, visibleCards: { ...DEFAULT_DATA.visibleCards, ...(s.visibleCards || {}) } };
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
 
-    function saveData() {
+    function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function showToast(msg) {
-      const box = document.getElementById('toast-box');
-      box.textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2200);
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2000);
     }
 
-    function renderOverlay() {
-      document.getElementById('id-name-display').textContent = state.name;
-      document.getElementById('id-server-display').textContent = state.idServer;
-      document.getElementById('id-rank-display').textContent = `${state.level} • ${state.rank}`;
-      document.getElementById('id-avatar-initial').textContent = state.initial || (state.name ? state.name[0] : 'I');
+    function render() {
+      const kda = `${state.kill}/${state.death}/${state.assist}`;
+      document.getElementById('id-name').textContent = state.name;
+      document.getElementById('id-server').textContent = state.idServer;
+      document.getElementById('id-rank').textContent = `${state.level} • ${state.rank}`;
+      document.getElementById('id-init').textContent = state.initial || (state.name[0] || 'I');
 
-      const img = document.getElementById('id-avatar-img');
-      const initEl = document.getElementById('id-avatar-initial');
-      if (state.avatarUrl && state.avatarUrl.trim() !== '') {
+      const img = document.getElementById('id-img');
+      if (state.avatarUrl && state.avatarUrl.trim()) {
         img.src = state.avatarUrl.trim();
-        img.classList.remove('hidden');
-        initEl.classList.add('hidden');
       } else {
         img.classList.add('hidden');
-        initEl.classList.remove('hidden');
+        document.getElementById('id-init').classList.remove('hidden');
       }
 
-      const kdaStr = `${state.kill}/${state.death}/${state.assist}`;
-      document.getElementById('perf-kda-display').textContent = kdaStr;
-      document.getElementById('perf-kill-display').textContent = state.kill;
-      document.getElementById('perf-death-display').textContent = state.death;
-      document.getElementById('perf-assist-display').textContent = state.assist;
-      document.getElementById('perf-mvp-display').textContent = state.mvp;
+      document.getElementById('perf-kda').textContent = kda;
+      document.getElementById('perf-kill').textContent = state.kill;
+      document.getElementById('perf-death').textContent = state.death;
+      document.getElementById('perf-assist').textContent = state.assist;
+      document.getElementById('perf-mvp').textContent = state.mvp;
 
-      const rWr = Math.max(0, Math.min(100, Number(state.rankedWr) || 0));
-      document.getElementById('mode-ranked-wr-display').textContent = `${rWr}%`;
-      document.getElementById('mode-ranked-matches-display').textContent = state.rankedMatches;
-      const circumference = 2 * Math.PI * 24;
-      document.getElementById('mode-ring-circle').style.strokeDashoffset = circumference - (rWr / 100) * circumference;
+      const rwr = Math.max(0, Math.min(100, Number(state.rankedWr) || 0));
+      document.getElementById('mode-rwr').textContent = `${rwr}%`;
+      document.getElementById('mode-rm').textContent = state.rankedMatches;
+      document.getElementById('mode-ring').style.strokeDashoffset = 150.8 - (rwr / 100) * 150.8;
 
-      document.getElementById('mode-classic-wr-display').textContent = state.classicWr;
-      document.getElementById('mode-classic-matches-display').textContent = state.classicMatches;
-      document.getElementById('mode-brawl-wr-display').textContent = state.brawlWr;
-      document.getElementById('mode-brawl-matches-display').textContent = state.brawlMatches;
-      document.getElementById('mode-ai-wr-display').textContent = state.aiWr;
-      document.getElementById('mode-ai-matches-display').textContent = state.aiMatches;
+      document.getElementById('m-cwr').textContent = state.classicWr;
+      document.getElementById('m-cm').textContent = state.classicMatches;
+      document.getElementById('m-bwr').textContent = state.brawlWr;
+      document.getElementById('m-bm').textContent = state.brawlMatches;
+      document.getElementById('m-awr').textContent = state.aiWr;
+      document.getElementById('m-am').textContent = state.aiMatches;
 
-      document.getElementById('ult-name-display').textContent = state.name;
-      document.getElementById('ult-rank-display').textContent = state.rank;
-      document.getElementById('ult-star-display').textContent = `★ ${state.star}`;
-      document.getElementById('ult-win-display').textContent = state.win;
-      document.getElementById('ult-lose-display').textContent = state.lose;
-      document.getElementById('ult-wr-display').textContent = state.ultWr;
-      document.getElementById('ult-matches-display').textContent = (Number(state.win) || 0) + (Number(state.lose) || 0);
-      document.getElementById('ult-kda-display').textContent = kdaStr;
-      document.getElementById('ult-mvp-display').textContent = state.mvp;
+      document.getElementById('ult-name').textContent = state.name;
+      document.getElementById('ult-rank').textContent = state.rank;
+      document.getElementById('ult-star').textContent = `★ ${state.star}`;
+      document.getElementById('ult-win').textContent = state.win;
+      document.getElementById('ult-lose').textContent = state.lose;
+      document.getElementById('ult-wr').textContent = state.ultWr;
+      document.getElementById('ult-matches').textContent = (Number(state.win) || 0) + (Number(state.lose) || 0);
+      document.getElementById('ult-kda').textContent = kda;
+      document.getElementById('ult-mvp').textContent = state.mvp;
 
-      document.getElementById('ult-history-list').innerHTML = state.history.map(item => `
-        <div class="flex items-center justify-between bg-black/25 rounded-xl px-2.5 py-1.5 border border-white/5">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="w-6 h-6 rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center text-[10px] font-extrabold text-white shrink-0">${item.hero[0]}</div>
-            <span class="text-xs font-bold text-white truncate">${item.hero}</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-[10px] font-semibold ${item.result === 'Victory' ? 'text-emerald-400' : 'text-rose-400'}">${item.result}</span>
-            <span class="text-[11px] font-bold text-sky-100/90 tabular-nums">${item.kda}</span>
-          </div>
-        </div>
-      `).join('');
+      document.getElementById('ult-history').innerHTML = state.history.map(h =>
+        `<div class="hist-item"><span>${h.hero}</span><span class="${h.result === 'Victory' ? 'win' : 'lose'}">${h.result}</span><span>${h.kda}</span></div>`
+      ).join('');
 
-      const maxScore = Math.max(...state.recent.map(r => Number(r.score) || 1), 6);
-      document.getElementById('recent-chart-container').innerHTML = state.recent.map(item => {
-        const pct = Math.max(18, Math.round(((Number(item.score) || 0) / maxScore) * 100));
-        const isWin = item.status === 'W';
-        const barColor = isWin ? 'bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.45)]' : 'bg-rose-400 shadow-[0_0_12px_rgba(248,113,113,0.4)]';
-        const labelColor = isWin ? 'text-sky-300' : 'text-rose-400';
-        return `
-          <div class="flex-1 flex flex-col items-center h-full justify-end gap-1.5">
-            <span class="text-[11px] font-bold text-slate-200 tabular-nums">${item.score}</span>
-            <div class="w-full max-w-[34px] h-20 flex items-end justify-center">
-              <div class="perf-bar w-full rounded-t-md rounded-b-sm ${barColor}" style="height: ${pct}%"></div>
-            </div>
-            <span class="text-[11px] font-extrabold ${labelColor}">${item.status}</span>
-          </div>
-        `;
+      const maxS = Math.max(...state.recent.map(r => Number(r.score) || 1), 6);
+      document.getElementById('recent-bars').innerHTML = state.recent.map(r => {
+        const pct = Math.max(18, Math.round(((Number(r.score) || 0) / maxS) * 100));
+        const isW = r.status === 'W';
+        return `<div class="bar-col"><span style="font-size:11px;font-weight:800">${r.score}</span><div class="bar-track"><div class="bar-fill" style="height:${pct}%;background:${isW ? '#38bdf8' : '#f87171'}"></div></div><span class="${isW ? 'win' : 'lose'}" style="font-size:11px;font-weight:900">${r.status}</span></div>`;
       }).join('');
 
-      document.getElementById('hero-power-list').innerHTML = state.heroPower.map(hero => `
-        <div class="flex items-center justify-between bg-black/25 rounded-xl px-3 py-2 border border-white/5 hover:border-sky-400/35 transition">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-7 h-7 rounded-lg bg-gradient-to-br ${hero.color} flex items-center justify-center text-xs font-extrabold text-white shadow shrink-0">${hero.name ? hero.name[0].toUpperCase() : '?'}</div>
-            <span class="text-xs sm:text-sm font-bold text-white truncate">${hero.name}</span>
-          </div>
-          <span class="text-xs sm:text-sm font-extrabold blue-glow tabular-nums">${hero.power}</span>
-        </div>
-      `).join('');
+      document.getElementById('hp-list').innerHTML = state.heroPower.map(h =>
+        `<div class="hp-item"><span>${h.name}</span><span style="color:#7dd3fc">${h.power}</span></div>`
+      ).join('');
 
-      document.getElementById('marquee-text-a').textContent = state.marqueeText;
-      document.getElementById('marquee-text-b').textContent = state.marqueeText;
-      document.getElementById('marquee-brand-a').textContent = state.marqueeBrand;
-      document.getElementById('marquee-brand-b').textContent = state.marqueeBrand;
+      document.getElementById('mq-a').textContent = state.marqueeText;
+      document.getElementById('mq-b').textContent = state.marqueeText;
+      document.getElementById('mq-ba').textContent = state.marqueeBrand;
+      document.getElementById('mq-bb').textContent = state.marqueeBrand;
       const spd = Math.max(6, Math.min(60, Number(state.marqueeSpeed) || 18));
       document.getElementById('marquee-track').style.animationDuration = `${spd}s`;
 
-      applyCardVisibility();
+      applyVisibility();
     }
 
-    function applyCardVisibility() {
-      const mode = document.getElementById('layout-mode-select').value;
-      const grid = document.getElementById('overlay-grid');
-      const stage = document.getElementById('overlay-stage');
-      const allIds = ['card-identity', 'card-performance', 'card-modestats', 'card-ultimate', 'card-recent', 'card-heropower', 'card-marquee'];
-
+    function applyVisibility() {
+      const mode = document.getElementById('layout-select').value;
+      const grid = document.getElementById('grid');
       if (mode === 'grid') {
-        stage.classList.remove('single-focus-wrapper');
-        grid.className = 'max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start';
-        allIds.forEach(id => document.getElementById(id).classList.toggle('hidden', !state.visibleCards[id]));
+        grid.className = 'grid';
+        CARDS.forEach(([id]) => document.getElementById(id).classList.toggle('hidden', !state.visibleCards[id]));
       } else {
-        stage.classList.add('single-focus-wrapper');
-        grid.className = 'w-full flex items-center justify-center';
-        allIds.forEach(id => document.getElementById(id).classList.toggle('hidden', id !== mode));
+        grid.className = '';
+        CARDS.forEach(([id]) => document.getElementById(id).classList.toggle('hidden', id !== mode));
       }
     }
 
-    function populateInputs() {
-      const fields = {
-        'inp-name': 'name', 'inp-initial': 'initial', 'inp-avatar-url': 'avatarUrl',
-        'inp-idserver': 'idServer', 'inp-level': 'level', 'inp-rank': 'rank', 'inp-star': 'star',
-        'inp-kill': 'kill', 'inp-death': 'death', 'inp-assist': 'assist', 'inp-mvp': 'mvp',
-        'inp-win': 'win', 'inp-lose': 'lose', 'inp-ult-wr': 'ultWr',
-        'inp-ranked-wr': 'rankedWr', 'inp-ranked-matches': 'rankedMatches',
-        'inp-classic-wr': 'classicWr', 'inp-classic-m': 'classicMatches',
-        'inp-brawl-wr': 'brawlWr', 'inp-brawl-m': 'brawlMatches',
-        'inp-marquee-text': 'marqueeText', 'inp-marquee-brand': 'marqueeBrand', 'inp-marquee-speed': 'marqueeSpeed'
-      };
-      Object.entries(fields).forEach(([id, key]) => { document.getElementById(id).value = state[key]; });
+    function buildControls() {
+      document.getElementById('checks-wrap').innerHTML = CARDS.map(([id, label]) =>
+        `<label><input type="checkbox" ${state.visibleCards[id] ? 'checked' : ''} onchange="state.visibleCards['${id}']=this.checked;saveState();applyVisibility()"> ${label}</label>`
+      ).join('');
 
-      document.getElementById('recent-inputs-wrap').innerHTML = state.recent.map((r, i) => `
-        <div class="flex items-center gap-2">
-          <span class="text-[10px] text-slate-400 w-10">M${i+1}</span>
-          <input type="number" step="0.1" value="${r.score}" oninput="updateRecent(${i}, 'score', this.value)" class="flex-1 rounded bg-black/40 border border-white/15 px-2 py-1 text-xs text-white" />
-          <select onchange="updateRecent(${i}, 'status', this.value)" class="w-16 rounded bg-black/40 border border-white/15 px-1.5 py-1 text-xs text-white">
-            <option value="W" ${r.status === 'W' ? 'selected' : ''}>W</option>
-            <option value="L" ${r.status === 'L' ? 'selected' : ''}>L</option>
-          </select>
-        </div>
-      `).join('');
-
-      document.getElementById('heropower-inputs-wrap').innerHTML = state.heroPower.map((h, i) => `
-        <div class="flex items-center gap-2">
-          <input type="text" value="${h.name}" oninput="updateHeroPower(${i}, 'name', this.value)" class="flex-1 rounded bg-black/40 border border-white/15 px-2 py-1 text-xs text-white" />
-          <input type="number" value="${h.power}" oninput="updateHeroPower(${i}, 'power', this.value)" class="w-20 rounded bg-black/40 border border-white/15 px-2 py-1 text-xs text-white" />
-        </div>
-      `).join('');
-    }
-
-    function bindInputListeners() {
-      const map = [
-        ['inp-name', 'name'], ['inp-initial', 'initial'], ['inp-avatar-url', 'avatarUrl'],
-        ['inp-idserver', 'idServer'], ['inp-level', 'level'], ['inp-rank', 'rank'], ['inp-star', 'star'],
-        ['inp-kill', 'kill'], ['inp-death', 'death'], ['inp-assist', 'assist'], ['inp-mvp', 'mvp'],
-        ['inp-win', 'win'], ['inp-lose', 'lose'], ['inp-ult-wr', 'ultWr'],
-        ['inp-ranked-wr', 'rankedWr'], ['inp-ranked-matches', 'rankedMatches'],
-        ['inp-classic-wr', 'classicWr'], ['inp-classic-m', 'classicMatches'],
-        ['inp-brawl-wr', 'brawlWr'], ['inp-brawl-m', 'brawlMatches'],
-        ['inp-marquee-text', 'marqueeText'], ['inp-marquee-brand', 'marqueeBrand'], ['inp-marquee-speed', 'marqueeSpeed']
-      ];
-      map.forEach(([elId, key]) => {
-        const el = document.getElementById(elId);
-        if (el) el.addEventListener('input', (e) => { state[key] = e.target.value; saveData(); renderOverlay(); });
+      const ids = ['name','initial','star','avatarUrl','idServer','level','rank','kill','death','assist','mvp','win','lose','rankedWr','rankedMatches','marqueeText','marqueeBrand','marqueeSpeed'];
+      ids.forEach(k => {
+        const el = document.getElementById('inp-' + k);
+        el.value = state[k];
+        el.oninput = () => { state[k] = el.value; saveState(); render(); };
       });
 
-      document.querySelectorAll('[data-card-toggle]').forEach(cb => {
-        const cardId = cb.getAttribute('data-card-toggle');
-        cb.checked = !!state.visibleCards[cardId];
-        cb.addEventListener('change', (e) => { state.visibleCards[cardId] = e.target.checked; saveData(); applyCardVisibility(); });
-      });
+      document.getElementById('recent-inputs').innerHTML = state.recent.map((r, i) =>
+        `<div class="two-col" style="margin-top:4px"><input type="number" step="0.1" class="inp" value="${r.score}" oninput="state.recent[${i}].score=this.value;saveState();render()"><select onchange="state.recent[${i}].status=this.value;saveState();render()"><option value="W" ${r.status==='W'?'selected':''}>W</option><option value="L" ${r.status==='L'?'selected':''}>L</option></select></div>`
+      ).join('');
+
+      document.getElementById('hp-inputs').innerHTML = state.heroPower.map((h, i) =>
+        `<div class="two-col" style="margin-top:4px"><input class="inp" value="${h.name}" oninput="state.heroPower[${i}].name=this.value;saveState();render()"><input type="number" class="inp" value="${h.power}" oninput="state.heroPower[${i}].power=this.value;saveState();render()"></div>`
+      ).join('');
     }
 
-    function updateRecent(idx, field, val) { state.recent[idx][field] = val; saveData(); renderOverlay(); }
-    function updateHeroPower(idx, field, val) { state.heroPower[idx][field] = val; saveData(); renderOverlay(); }
-    function toggleDrawer() { drawerOpen = !drawerOpen; document.getElementById('control-drawer').classList.toggle('translate-x-full', !drawerOpen); }
-
-    function setBgMode(mode) {
+    function toggleDrawer() { document.getElementById('drawer').classList.toggle('open'); }
+    function setBg(m) {
       document.body.classList.remove('preview-transparent', 'obs-transparent');
-      if (mode === 'preview') { document.body.classList.add('preview-transparent'); showToast('Mode Preview Transparan'); }
-      else if (mode === 'obs') { document.body.classList.add('obs-transparent'); showToast('Mode OBS Transparan Penuh Aktif'); }
-      else { showToast('Background Normal (Deep Blue)'); }
+      if (m === 'preview') document.body.classList.add('preview-transparent');
+      if (m === 'obs') document.body.classList.add('obs-transparent');
+      toast('Mode: ' + m);
     }
+    function toggleHideUI() { document.body.classList.toggle('ui-hidden'); document.getElementById('drawer').classList.remove('open'); }
+    function resetData() { state = JSON.parse(JSON.stringify(DEFAULT_DATA)); saveState(); buildControls(); render(); toast('Reset default'); }
 
-    function changeLayoutMode(val) { applyCardVisibility(); if (val !== 'grid') showToast('Mode Fokus 1 Kartu aktif'); }
-
-    function toggleHideUI() {
-      const isHidden = document.body.classList.toggle('ui-hidden');
-      if (isHidden) { drawerOpen = false; document.getElementById('control-drawer').classList.add('translate-x-full'); }
-      else { showToast('UI ditampilkan kembali'); }
-    }
-
-    function resetDefaultData() {
-      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      saveData(); populateInputs(); renderOverlay();
-      showToast('Data dikembalikan ke default');
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    document.addEventListener('keydown', e => {
+      if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
       if (e.key.toLowerCase() === 'h') toggleHideUI();
     });
 
-    window.addEventListener('DOMContentLoaded', () => { populateInputs(); bindInputListeners(); renderOverlay(); });
+    buildControls();
+    render();
   </script>
 </body>
 </html>
