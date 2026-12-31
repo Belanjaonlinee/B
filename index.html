@@ -3,121 +3,363 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MLBB Stream Overlay Otomatis</title>
+<title>MLBB Esports Tournament Overlay</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700;800&family=Teko:wght@600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     width: 100vw; height: 100vh;
-    background: transparent; /* Transparan untuk OBS / Prism Live */
+    background: transparent; /* Transparan untuk Prism Live / CameraFi / OBS */
     overflow: hidden;
-    position: relative;
+    font-family: 'Rajdhani', sans-serif;
+    color: #fff;
   }
 
-  /* 1. Penutup Minimap (Kiri Atas) */
+  /* ================= 1. TOP SCOREBOARD (ESPORTS STYLE) ================= */
+  .esports-hud {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+  }
+
+  .team-box {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    min-width: 170px;
+    background: linear-gradient(180deg, #111827 0%, #030712 100%);
+    position: relative;
+    padding: 0 16px;
+  }
+  .team-left {
+    border-top: 3px solid #0ea5e9;
+    border-bottom: 2px solid #0ea5e9;
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
+    justify-content: flex-end;
+    padding-right: 26px;
+    margin-right: -12px;
+  }
+  .team-right {
+    border-top: 3px solid #ef4444;
+    border-bottom: 2px solid #ef4444;
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
+    justify-content: flex-start;
+    padding-left: 26px;
+    margin-left: -12px;
+  }
+
+  .team-name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .team-left .team-name { color: #38bdf8; }
+  .team-right .team-name { color: #f87171; }
+
+  .score-box {
+    width: 44px; height: 50px;
+    background: #1e293b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Teko', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    z-index: 2;
+    border-top: 3px solid #facc15;
+    border-bottom: 3px solid #facc15;
+  }
+  .score-left {
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+  }
+  .score-right {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+  }
+
+  .center-badge {
+    width: 78px; height: 54px;
+    background: linear-gradient(180deg, #0f172a, #020617);
+    border: 2px solid #facc15;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 3;
+    margin: 0 2px;
+  }
+  .center-badge .match-type {
+    font-size: 13px;
+    font-weight: 800;
+    color: #facc15;
+    letter-spacing: 1px;
+  }
+  .center-badge .game-num {
+    font-size: 10px;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+
+  /* ================= 2. MINIMAP COVER (KIRI ATAS) ================= */
   .map-cover {
     position: absolute;
     top: 0; left: 0;
-    width: 19vw; height: 19vw;
-    max-width: 240px; max-height: 240px;
-    background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.9));
-    border-right: 3px solid #38bdf8;
-    border-bottom: 3px solid #38bdf8;
-    border-bottom-right-radius: 16px;
-    display: flex; flex-direction: column;
-    justify-content: center; align-items: center;
-    color: #fff; text-align: center;
-    box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+    width: 18vw; height: 18vw;
+    max-width: 210px; max-height: 210px;
+    background: linear-gradient(135deg, rgba(2,6,23,0.96), rgba(15,23,42,0.94));
+    border-right: 3px solid #facc15;
+    border-bottom: 3px solid #facc15;
+    border-bottom-right-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
   }
-  .map-cover h3 { font-size: 14px; color: #38bdf8; letter-spacing: 1px; }
-  .map-cover p { font-size: 11px; color: #cbd5e1; margin-top: 4px; }
+  .map-cover .tag {
+    font-size: 11px;
+    background: #ef4444;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .map-cover .brand {
+    font-size: 16px;
+    font-weight: 800;
+    color: #facc15;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .map-cover .sub {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
 
-  /* 2. Win/Lose Counter Otomatis (Atas Tengah) */
-  .score-bar {
-    position: absolute;
-    top: 10px; left: 50%;
-    transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.9);
-    border: 2px solid #eab308;
-    border-radius: 30px;
-    padding: 6px 24px;
-    display: flex; gap: 20px; align-items: center;
-    color: #fff; font-weight: bold; font-size: 15px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
-  }
-  .win { color: #22c55e; }
-  .lose { color: #ef4444; }
-  .btn-ctrl {
-    background: #334155; color: #fff; border: none;
-    border-radius: 50%; width: 22px; height: 22px;
-    cursor: pointer; font-weight: bold;
-  }
-
-  /* 3. Running Text Promo / Info (Bawah) */
-  .ticker-wrap {
+  /* ================= 3. BOTTOM TICKER ================= */
+  .ticker-bar {
     position: absolute;
     bottom: 0; left: 0; width: 100%;
-    background: linear-gradient(90deg, #0f172a, #1e293b, #0f172a);
-    border-top: 2px solid #38bdf8;
-    padding: 8px 0; overflow: hidden; white-space: nowrap;
+    height: 30px;
+    background: linear-gradient(90deg, #020617, #0f172a, #020617);
+    border-top: 2px solid #facc15;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
   }
-  .ticker {
-    display: inline-block;
+  .ticker-label {
+    background: #facc15;
+    color: #020617;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 0 14px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    z-index: 2;
+    letter-spacing: 1px;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+  }
+  .ticker-track {
+    white-space: nowrap;
     padding-left: 100%;
-    animation: marquee 18s linear infinite;
-    color: #f8fafc; font-size: 14px; font-weight: 600;
+    animation: scroll 20s linear infinite;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
   }
-  .ticker span { color: #facc15; margin: 0 15px; }
+  .ticker-track span { color: #facc15; margin: 0 14px; }
 
-  @keyframes marquee {
-    0%   { transform: translate(0, 0); }
-    100% { transform: translate(-100%, 0); }
+  @keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
   }
+
+  /* ================= 4. PANEL KONTROL (TOMBOL GEAR) ================= */
+  .ctrl-toggle {
+    position: absolute;
+    bottom: 38px;
+    right: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #facc15;
+    border: 1px solid #facc15;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 10;
+  }
+  .ctrl-panel {
+    position: absolute;
+    bottom: 82px;
+    right: 12px;
+    background: rgba(2, 6, 23, 0.95);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 12px;
+    width: 240px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+    font-size: 13px;
+  }
+  .ctrl-panel.open { display: flex; }
+  .ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .ctrl-row input {
+    width: 110px;
+    padding: 4px 6px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #fff;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .btn-s {
+    background: #334155;
+    color: #fff;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .btn-blue { background: #0284c7; }
+  .btn-red { background: #dc2626; }
+  .btn-gold { background: #eab308; color: #000; width: 100%; margin-top: 4px; }
 </style>
 </head>
 <body>
 
-  <!-- Penutup Minimap -->
+  <!-- MINIMAP COVER -->
   <div class="map-cover">
-    <h3>LIVE MLBB</h3>
-    <p>ANTI SNIPE<br>ON</p>
+    <div class="tag">LIVE MATCH</div>
+    <div class="brand">TOURNAMENT</div>
+    <div class="sub">ANTI-SNIPE ON</div>
   </div>
 
-  <!-- Counter Win/Lose -->
-  <div class="score-bar">
-    <span class="win">WIN: <span id="winCount">0</span></span>
-    <button class="btn-ctrl" onclick="updateScore('win', 1)">+</button>
-    <span style="color:#94a3b8;">|</span>
-    <span class="lose">LOSE: <span id="loseCount">0</span></span>
-    <button class="btn-ctrl" onclick="updateScore('lose', 1)">+</button>
-  </div>
+  <!-- TOP SCOREBOARD -->
+  <div class="esports-hud">
+    <div class="team-box team-left">
+      <div class="team-name" id="nameA">TIM A</div>
+    </div>
+    <div class="score-box score-left" id="scoreA">0</div>
 
-  <!-- Running Text -->
-  <div class="ticker-wrap">
-    <div class="ticker">
-      🔥 Selamat datang di Live Streaming! Jangan lupa Tap-Tap Layar & Follow! <span>★</span> 
-      💎 Top Up Diamond Aman & Murah? Langsung cek bio! <span>★</span> 
-      🎮 Open Mabar Classic / Ranked — Drop ID di kolom komentar!
+    <div class="center-badge">
+      <div class="match-type" id="matchFormat">BO3</div>
+      <div class="game-num" id="gameNum">GAME 1</div>
+    </div>
+
+    <div class="score-box score-right" id="scoreB">0</div>
+    <div class="team-box team-right">
+      <div class="team-name" id="nameB">TIM B</div>
     </div>
   </div>
 
+  <!-- BOTTOM RUNNING TEXT -->
+  <div class="ticker-bar">
+    <div class="ticker-label">LIVE INFO</div>
+    <div class="ticker-track">
+      🏆 GRAND FINAL MLBB TOURNAMENT <span>◆</span> Jangan lupa Follow & Tap-Tap Layar untuk dukung tim jagoanmu! <span>◆</span> Open Mabar & Scrim — Cek Bio!
+    </div>
+  </div>
+
+  <!-- TOMBOL & PANEL KONTROL -->
+  <button class="ctrl-toggle" onclick="togglePanel()" title="Pengaturan Skor">⚙</button>
+  <div class="ctrl-panel" id="panel">
+    <div class="ctrl-row">
+      <span>Tim A:</span>
+      <input type="text" id="inNameA" value="TIM A" oninput="updateUI()">
+    </div>
+    <div class="ctrl-row">
+      <span>Skor A:</span>
+      <div>
+        <button class="btn-s" onclick="chgScore('A', -1)">-</button>
+        <button class="btn-s btn-blue" onclick="chgScore('A', 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <span>Tim B:</span>
+      <input type="text" id="inNameB" value="TIM B" oninput="updateUI()">
+    </div>
+    <div class="ctrl-row">
+      <span>Skor B:</span>
+      <div>
+        <button class="btn-s" onclick="chgScore('B', -1)">-</button>
+        <button class="btn-s btn-red" onclick="chgScore('B', 1)">+</button>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <span>Format:</span>
+      <select id="inFormat" onchange="updateUI()" style="background:#1e293b;color:#fff;padding:3px;border-radius:4px;">
+        <option value="BO1">BO1</option>
+        <option value="BO3" selected>BO3</option>
+        <option value="BO5">BO5</option>
+      </select>
+    </div>
+    <div class="ctrl-row">
+      <span>Game:</span>
+      <input type="text" id="inGame" value="GAME 1" oninput="updateUI()">
+    </div>
+    <button class="btn-s btn-gold" onclick="resetMatch()">RESET SKOR</button>
+  </div>
+
   <script>
-    let win = localStorage.getItem('mlbb_win') ? parseInt(localStorage.getItem('mlbb_win')) : 0;
-    let lose = localStorage.getItem('mlbb_lose') ? parseInt(localStorage.getItem('mlbb_lose')) : 0;
+    let scoreA = parseInt(localStorage.getItem('es_scoreA')) || 0;
+    let scoreB = parseInt(localStorage.getItem('es_scoreB')) || 0;
 
-    document.getElementById('winCount').innerText = win;
-    document.getElementById('loseCount').innerText = lose;
-
-    function updateScore(type, val) {
-      if(type === 'win') {
-        win += val;
-        localStorage.setItem('mlbb_win', win);
-        document.getElementById('winCount').innerText = win;
-      } else {
-        lose += val;
-        localStorage.setItem('mlbb_lose', lose);
-        document.getElementById('loseCount').innerText = lose;
-      }
+    function togglePanel() {
+      document.getElementById('panel').classList.toggle('open');
     }
+
+    function updateUI() {
+      const nA = document.getElementById('inNameA').value || 'TIM A';
+      const nB = document.getElementById('inNameB').value || 'TIM B';
+      const fmt = document.getElementById('inFormat').value;
+      const gm = document.getElementById('inGame').value || 'GAME 1';
+
+      document.getElementById('nameA').innerText = nA;
+      document.getElementById('nameB').innerText = nB;
+      document.getElementById('matchFormat').innerText = fmt;
+      document.getElementById('gameNum').innerText = gm;
+      document.getElementById('scoreA').innerText = scoreA;
+      document.getElementById('scoreB').innerText = scoreB;
+
+      localStorage.setItem('es_nameA', nA);
+      localStorage.setItem('es_nameB', nB);
+      localStorage.setItem('es_scoreA', scoreA);
+      localStorage.setItem('es_scoreB', scoreB);
+    }
+
+    function chgScore(team, val) {
+      if (team === 'A') scoreA = Math.max(0, scoreA + val);
+      else scoreB = Math.max(0, scoreB + val);
+      updateUI();
+    }
+
+    function resetMatch() {
+      scoreA = 0; scoreB = 0;
+      document.getElementById('inGame').value = 'GAME 1';
+      updateUI();
+    }
+
+    // Load data tersimpan
+    window.onload = () => {
+      if (localStorage.getItem('es_nameA')) document.getElementById('inNameA').value = localStorage.getItem('es_nameA');
+      if (localStorage.getItem('es_nameB')) document.getElementById('inNameB').value = localStorage.getItem('es_nameB');
+      updateUI();
+    };
   </script>
 </body>
 </html>
